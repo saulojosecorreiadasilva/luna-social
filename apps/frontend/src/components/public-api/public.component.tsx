@@ -227,7 +227,7 @@ const McpSection = ({
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster',
-              'Connect Postiz MCP server to your client (Http streaming) to schedule your posts faster.'
+              'Connect Luna Social MCP server to your client (Http streaming) to schedule your posts faster.'
             )}
           </div>
         </div>
@@ -703,7 +703,7 @@ const PublicApiContent = () => {
       <div className="text-[14px] text-textColor leading-[1.7]">
         {t('api_auth_note_line1', 'Use your API Key to automate your own account.')}
         <br />
-        {t('api_auth_note_line2', 'If you are building a product that schedules posts on behalf of other Postiz users,')}
+        {t('api_auth_note_line2', 'If you are building a product that schedules posts on behalf of other Luna Social users,')}
         <br />
         {t('api_auth_note_line3', 'create an OAuth App under the "Apps" tab. Your users will authorize your app via OAuth2,')}
         <br />

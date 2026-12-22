@@ -81,12 +81,12 @@ export const FirstBillingComponent = () => {
 
   const showYouTube = () => {
     modals.openModal({
-      title: t('grow_fast_with_app', 'Grow Fast With Postiz (Play the video)'),
+      title: t('grow_fast_with_app', 'Grow Fast With Luna Social (Play the video)'),
       children: (
         <iframe
           className="h-full aspect-video min-w-[800px]"
           src="https://www.youtube.com/embed/BdsCVvEYgHU?si=vvhaZJ8I5oXXvVJS?autoplay=1"
-          title="Postiz Tutorial"
+          title="Luna Social Tutorial"
           allow="autoplay"
           allowFullScreen
         />
@@ -115,15 +115,8 @@ export const FirstBillingComponent = () => {
     return (
       <>
         <div className="text-[46px] font-[600] leading-[110%] tablet:text-[36px] mobile:!text-[30px] whitespace-pre-line text-balance">
-          {t('billing_join_over', 'Join Over')}{' '}
-          <span className="text-[#FC69FF]">
-            {t('billing_entrepreneurs_count', '20,000+ Entrepreneurs')}
-          </span>{' '}
-          {t('billing_who_use', 'who use')}{' '}
-          {t(
-            'billing_postiz_grow_social',
-            'Postiz To Grow Their Social Presence'
-          )}
+          Seu post sai na hora certa.
+          {'\n'}Até enquanto você dorme.
         </div>
 
         <div className="flex" onClick={showYouTube}>
@@ -137,7 +130,7 @@ export const FirstBillingComponent = () => {
                 alt="YouTube"
               />
             </div>
-            <div>{t('see_power_of_app', 'See the power of Postiz (click here)')}</div>
+            <div>{t('see_power_of_app', 'See the power of Luna Social (click here)')}</div>
           </div>
         </div>
 

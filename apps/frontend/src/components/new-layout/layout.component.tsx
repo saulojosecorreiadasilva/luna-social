@@ -2,6 +2,7 @@
 
 import React, { ReactNode, useCallback } from 'react';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { SourceCredit } from '@gitroom/frontend/components/ui/source-credit.component';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
@@ -119,6 +120,9 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         <div className="flex flex-col h-full gap-[32px] flex-1 py-[12px]">
                           <Logo />
                           <TopMenu />
+                          <div className="mt-auto px-[2px] pb-[4px]">
+                            <SourceCredit compact />
+                          </div>
                         </div>
                       </div>
                     </div>

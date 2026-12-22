@@ -3,7 +3,7 @@ import { getT } from '@gitroom/react/translation/get.translation.service.backend
 export const dynamic = 'force-dynamic';
 import { ReactNode } from 'react';
 import loadDynamic from 'next/dynamic';
-import { TestimonialComponent } from '@gitroom/frontend/components/auth/testimonial.component';
+import { SourceCredit } from '@gitroom/frontend/components/ui/source-credit.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 export default async function AuthLayout({
@@ -21,16 +21,15 @@ export default async function AuthLayout({
         <div className="w-full max-w-[440px] mx-auto justify-center gap-[20px] h-full flex flex-col text-white">
           <LogoTextComponent />
           <div className="flex">{children}</div>
+          <SourceCredit />
         </div>
       </div>
       <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
-        <div className="text-center">
-          Over <span className="text-[42px] text-[#cd2628]">20,000+</span>{' '}
-          Entrepreneurs use
+        <div className="text-center font-[300]">
+          Seu post sai na hora certa.
           <br />
-          Robô MultiPost To Grow Their Social Presence
+          Até enquanto você dorme.
         </div>
-        <TestimonialComponent />
       </div>
     </div>
   );

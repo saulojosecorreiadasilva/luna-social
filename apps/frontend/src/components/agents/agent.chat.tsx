@@ -167,7 +167,7 @@ export const AgentChat: FC = () => {
             labels={{
               title: t('your_assistant', 'Your Assistant'),
               placeholder: t('agent_input_placeholder', 'Type a message...'),
-              initial: t('agent_welcome_message', `Hello, I am your Postiz agent 🙌🏻.
+              initial: t('agent_welcome_message', `Hello, I am your Luna Social agent 🙌🏻.
               
 I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
 
