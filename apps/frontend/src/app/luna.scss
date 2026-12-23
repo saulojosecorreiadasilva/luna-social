@@ -245,6 +245,10 @@
   #left-menu > div {
     min-width: 0;
   }
+  #left-menu a,
+  #left-menu button {
+    padding-inline: 0;
+  }
 }
 
 /* Balao do assistente: acima do rodape, para nao tocar no botao principal. */

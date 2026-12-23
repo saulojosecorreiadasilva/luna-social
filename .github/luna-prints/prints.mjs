@@ -37,6 +37,8 @@ async function shot(page, name) {
     if (panel) {
       for (const item of document.querySelectorAll('#left-menu a, #left-menu button')) {
         if (box(item).right > box(panel).right + 0.5) out.push(`menu passa da borda: ${item.textContent.trim()}`);
+        const label = item.lastElementChild;
+        if (label && label.scrollWidth > label.clientWidth) out.push(`menu com texto cortado: ${item.textContent.trim()}`);
       }
     }
     const balloon = document.querySelector('.copilotKitButton');
