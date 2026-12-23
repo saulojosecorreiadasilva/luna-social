@@ -34,7 +34,7 @@ async function shot(page, name) {
     const out = [];
     const box = (el) => el.getBoundingClientRect();
     const panel = document.querySelector('.luna-menu-panel');
-    if (panel && window.innerWidth >= 768) {
+    if (panel) {
       for (const item of document.querySelectorAll('#left-menu a, #left-menu button')) {
         if (box(item).right > box(panel).right + 0.5) out.push(`menu passa da borda: ${item.textContent.trim()}`);
       }

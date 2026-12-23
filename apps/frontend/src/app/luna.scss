@@ -236,6 +236,17 @@
   }
 }
 
+/* No celular o painel fica com 96px: o menu cabe sem tirar espaco do conteudo. */
+@media (max-width: 767px) {
+  #left-menu {
+    width: 88px;
+    inset-inline-start: 16px;
+  }
+  #left-menu > div {
+    min-width: 0;
+  }
+}
+
 /* Balao do assistente: acima do rodape, para nao tocar no botao principal. */
 .copilotKitButton {
   bottom: 140px !important;
