@@ -58,11 +58,14 @@ jobs:
           echo "COMPOSE_FILE=docker-compose.yaml:/tmp/override.yaml" >> "$GITHUB_ENV"
           export COMPOSE_FILE=docker-compose.yaml:/tmp/override.yaml
           docker compose up -d postiz temporal temporal-admin-tools
+          # Na partida o nginx ainda devolve 502 de vez em quando: exigir 3 seguidas.
+          ok=0
           for i in $(seq 1 90); do
-            curl -fsS -o /dev/null http://localhost:4007/auth/login && curl -sS -o /dev/null -w '%{http_code}' http://localhost:4007/api/auth/can-register | grep -q 200 && break
+            if curl -fs -o /dev/null http://localhost:4007/auth/login && curl -fs -o /dev/null http://localhost:4007/api/auth/can-register; then ok=$((ok+1)); else ok=0; fi
+            [ "$ok" -ge 3 ] && break
             sleep 5
           done
-          curl -fsS -o /dev/null http://localhost:4007/auth/login
+          [ "$ok" -ge 3 ]
       - name: Conferir a renovacao de acesso no Temporal
         run: |
           sleep 60
