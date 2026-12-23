@@ -29,6 +29,7 @@ interface VariableContextInterface {
   transloadit: string[];
   sentryDsn: string;
   extensionId: string;
+  showSourceCodeLink?: boolean;
 }
 const VariableContext = createContext({
   stripeClient: '',

@@ -1,24 +1,19 @@
-import React from 'react';
+'use client';
 
-const SOURCE_URL = 'https://github.com/saulojosecorreiadasilva/luna-social';
+import { useVariables } from '@gitroom/react/helpers/variable.context';
 
-// AGPL-3.0: link visível para o código-fonte + crédito do projeto de origem.
-export const SourceCredit = ({ compact = false }: { compact?: boolean }) => (
-  <div
-    className={
-      compact
-        ? 'flex flex-col items-center gap-[4px] text-center text-[10px] leading-[1.3] text-textItemBlur'
-        : 'flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-[12px] text-textItemBlur'
-    }
-  >
+// AGPL-3.0: ligar (SHOW_SOURCE_CODE_LINK=true) antes de dar login a outra pessoa.
+export const SourceCredit = () => {
+  const { showSourceCodeLink } = useVariables();
+  if (!showSourceCodeLink) return null;
+  return (
     <a
-      href={SOURCE_URL}
+      href="https://github.com/saulojosecorreiadasilva/luna-social"
       target="_blank"
       rel="noopener noreferrer"
-      className="text-[#A78BFA] underline hover:text-white"
+      className="text-center text-[10px] text-[#A78BFA] underline hover:text-white"
     >
       Código-fonte
     </a>
-    <span>Baseado no Robô MultiPost e no Postiz</span>
-  </div>
-);
+  );
+};

@@ -369,7 +369,7 @@ const CliSection = ({
   const cliSteps = [
     { label: t('cli_step_install', 'Instale o CLI'), code: 'npm install -g postiz' },
     { label: t('cli_step_set_key', 'Configure sua chave de API'), code: 'export POSTIZ_API_KEY="{API_KEY}"' },
-    { label: t('cli_step_install_skill', 'Instale o skill do Postiz para seu agente de IA'), code: 'npx skills add gitroomhq/postiz-agent' },
+    { label: t('cli_step_install_skill', 'Instale o skill para seu agente de IA'), code: 'npx skills add gitroomhq/postiz-agent' },
   ];
 
   const steps = cliSteps.map((step) => ({
@@ -397,7 +397,7 @@ const CliSection = ({
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'cli_description',
-              'Use the Postiz CLI to automate posting from your terminal, or install the skill to let your AI agent schedule posts for you.'
+              'Use the CLI to automate posting from your terminal, or install the skill to let your AI agent schedule posts for you.'
             )}
           </div>
         </div>

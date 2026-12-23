@@ -121,7 +121,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <Logo />
                           <TopMenu />
                           <div className="mt-auto px-[2px] pb-[4px]">
-                            <SourceCredit compact />
+                            <SourceCredit />
                           </div>
                         </div>
                       </div>
