@@ -30,6 +30,27 @@ async function shot(page, name) {
     }
     return { scroll: document.documentElement.scrollWidth, width: window.innerWidth, small: [...small].slice(0, 8) };
   });
+  const overlap = await page.evaluate(() => {
+    const out = [];
+    const box = (el) => el.getBoundingClientRect();
+    const panel = document.querySelector('.luna-menu-panel');
+    if (panel && window.innerWidth >= 768) {
+      for (const item of document.querySelectorAll('#left-menu a, #left-menu button')) {
+        if (box(item).right > box(panel).right + 0.5) out.push(`menu passa da borda: ${item.textContent.trim()}`);
+      }
+    }
+    const balloon = document.querySelector('.copilotKitButton');
+    if (balloon) {
+      const a = box(balloon);
+      for (const button of document.querySelectorAll('button')) {
+        const b = box(button);
+        if (button !== balloon && /Agendar|Verifique|Publicar|rascunho/i.test(button.textContent) && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
+          out.push(`balao encosta em: ${button.textContent.trim()}`);
+      }
+    }
+    return out;
+  });
+  for (const problem of overlap) note(`${name}: ${problem}`);
   note(`${name}: largura ${info.width}, conteudo ${info.scroll}${info.scroll > info.width ? ' (ROLA PARA O LADO)' : ''}${info.small.length ? `, menor que 13px: ${JSON.stringify(info.small)}` : ''}`);
 }
 

@@ -1952,5 +1952,6 @@
   "luna_no_results_text": "Conecte uma rede e os números dos seus posts aparecem aqui.",
   "luna_connect_network": "Conectar rede",
   "extension_not_available": "Para conectar este canal, instale antes a extensão do navegador.",
-  "extension_not_installed": "A extensão do navegador não está instalada ou não respondeu."
+  "extension_not_installed": "A extensão do navegador não está instalada ou não respondeu.",
+  "luna_assistant": "Assistente"
 }

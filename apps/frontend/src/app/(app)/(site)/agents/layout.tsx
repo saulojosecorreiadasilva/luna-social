@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { Agent } from '@gitroom/frontend/components/agents/agent';
 export const metadata: Metadata = {
-  title: 'Luna Social - Agent',
+  title: 'Luna Social - Assistente',
   description: 'agents',
 };
 export default async function Layout({

@@ -58,7 +58,7 @@ export const useMenuItem = () => {
       path: '/launches',
     },
     {
-      name: 'Agent',
+      name: t('luna_assistant', 'Assistant'),
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"

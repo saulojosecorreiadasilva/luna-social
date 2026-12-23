@@ -221,3 +221,28 @@
     display: none;
   }
 }
+
+/* Menu lateral: cabe "Configuracoes" em 13px. */
+@media (min-width: 768px) {
+  .luna-menu-panel {
+    width: 112px;
+  }
+  #left-menu {
+    width: 96px;
+    inset-inline-start: 20px;
+  }
+  #left-menu > div {
+    min-width: 0;
+  }
+}
+
+/* Balao do assistente: acima do rodape, para nao tocar no botao principal. */
+.copilotKitButton {
+  bottom: 140px !important;
+}
+@media (min-width: 641px) {
+  .copilotKitWindow {
+    bottom: 208px !important;
+    max-height: calc(100dvh - 232px) !important;
+  }
+}

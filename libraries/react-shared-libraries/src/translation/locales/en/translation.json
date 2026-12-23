@@ -1954,5 +1954,6 @@
   "luna_no_results_text": "Connect a network and the numbers from your posts show up here.",
   "luna_connect_network": "Connect network",
   "extension_not_available": "To connect this channel you need to install a browser extension first.",
-  "extension_not_installed": "The browser extension is not installed or did not respond."
+  "extension_not_installed": "The browser extension is not installed or did not respond.",
+  "luna_assistant": "Assistant"
 }
