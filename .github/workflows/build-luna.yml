@@ -23,7 +23,7 @@ jobs:
       - name: Definir versão
         id: ver
         run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then V="${GITHUB_REF_NAME#v}"; else V="0.6.1-luna.1"; fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then V="${GITHUB_REF_NAME#v}"; else echo "::error::Gere a imagem pela tag v*-luna.*"; exit 1; fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
