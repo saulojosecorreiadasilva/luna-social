@@ -123,7 +123,7 @@ await screen('respostas', '/automations');
 await screen('configuracoes', '/settings');
 await step('tema-claro', async () => {
   const c = await context(SIZES.pc, { storageState: session });
-  await c.addInitScript(() => localStorage.setItem('mode', 'light'));
+  await c.addCookies([{ name: 'mode', value: 'light', url: BASE }]);
   const p = await c.newPage();
   await p.goto(`${BASE}/launches?display=week`, { waitUntil: 'networkidle' });
   await shot(p, 'calendario-tema-claro-pc');
