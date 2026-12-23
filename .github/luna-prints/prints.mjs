@@ -18,8 +18,15 @@ const browser = await chromium.launch();
 const context = (viewport, extra = {}) =>
   browser.newContext({ viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', ...extra });
 
+let failed = false;
+const is404 = async (page) => (await page.getByText('This page could not be found').count()) > 0;
+
 async function shot(page, name) {
   await page.waitForTimeout(2000);
+  if (await is404(page)) {
+    failed = true;
+    note(`FALHOU ${name}: pagina 404 em ${new URL(page.url()).pathname}`);
+  }
   await page.screenshot({ path: `${OUT}/${name}.png` });
   const info = await page.evaluate(() => {
     const small = new Set();
@@ -60,6 +67,7 @@ async function step(name, fn) {
   try {
     await fn();
   } catch (error) {
+    failed = true;
     note(`FALHOU ${name}: ${String(error.message).split('\n')[0]}`);
   }
 }
@@ -89,6 +97,12 @@ await page.waitForURL((url) => !url.pathname.startsWith('/auth'), { timeout: 300
 note('entrar pela tela: ok');
 const session = await ctx.storageState();
 
+// O verificador de 404 precisa reconhecer um endereco que nao existe.
+await page.goto(`${BASE}/endereco-que-nao-existe`, { waitUntil: 'networkidle' });
+const detects = await is404(page);
+failed ||= !detects;
+note(`verificador de 404: ${detects ? 'ok' : 'FALHOU'}`);
+
 async function screen(name, path, after) {
   for (const [size, viewport] of Object.entries(SIZES)) {
     await step(`${name}-${size}`, async () => {
@@ -109,9 +123,9 @@ await screen('conectar-redes', '/analytics', (p) => p.getByRole('button', { name
 // 3. Canal falso, so no banco de teste: nao fala com nenhuma rede.
 const sql = (query) =>
   execSync(`docker exec -i postiz-postgres psql -U postiz-user -d postiz-db-local -tA`, { input: query }).toString().trim();
-sql(`INSERT INTO "Integration" (id,"internalId","organizationId",name,"providerIdentifier",type,token,"tokenExpiration","profileId","updatedAt")
+sql(`INSERT INTO "Integration" (id,"internalId","organizationId",name,"providerIdentifier",type,token,"tokenExpiration","profileId","updatedAt","postingTimes")
   SELECT 'canal-teste','canal-teste',o.id,'Canal de teste','linkedin','social','falso','2035-01-01',
-    (SELECT p.id FROM "Profile" p WHERE p."organizationId"=o.id AND p."isDefault" LIMIT 1), now() FROM "Organization" o LIMIT 1;`);
+    (SELECT p.id FROM "Profile" p WHERE p."organizationId"=o.id AND p."isDefault" LIMIT 1), now(), '[{"time":740},{"time":1030},{"time":1320}]' FROM "Organization" o LIMIT 1;`);
 
 // 4. Ponta a ponta pela API, com a sessao do usuario de teste.
 await step('ponta-a-ponta', async () => {
@@ -141,8 +155,28 @@ await screen('calendario-semana', '/launches?display=week');
 await screen('calendario-mes', '/launches?display=month');
 await screen('calendario-lista', '/launches?display=list');
 await screen('criar-post', '/launches?display=month', (p) => p.locator('div.flex-1.flex.px-\\[5px\\]').last().click());
+// Botao "Criar publicacao": a data deve ser o proximo horario livre, em Sao Paulo.
+await step('criar-post-botao-pc', async () => {
+  const c = await context(SIZES.pc, { storageState: session });
+  const p = await c.newPage();
+  await p.goto(`${BASE}/launches?display=month`, { waitUntil: 'networkidle' });
+  const { date } = await (await p.request.get(`${BASE}/api/posts/find-slot`)).json();
+  const expected = new Date(`${date}Z`)
+    .toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+    .replace(',', '');
+  await p.getByText('Criar publicação', { exact: true }).first().click();
+  await p.getByText(expected).waitFor({ timeout: 15000 });
+  note(`criar-post pelo botao: proximo horario livre (Sao Paulo) = ${expected}`);
+  await shot(p, 'criar-post-botao-pc');
+  await c.close();
+});
 await screen('midia', '/media');
-await screen('respostas', '/automations');
+// Abre pelo menu, como uma pessoa faria.
+await screen('respostas', '/launches', async (p) => {
+  await p.locator('#left-menu a[href="/automacoes"]').click();
+  await p.waitForURL((url) => url.pathname === '/automacoes');
+  await p.waitForLoadState('networkidle');
+});
 await screen('configuracoes', '/settings');
 await step('tema-claro', async () => {
   const c = await context(SIZES.pc, { storageState: session });
@@ -173,3 +207,4 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 
 writeFileSync(`${OUT}/relatorio.txt`, report.join('\n'));
 await browser.close();
+if (failed) process.exitCode = 1;
