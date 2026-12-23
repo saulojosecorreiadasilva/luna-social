@@ -1937,5 +1937,20 @@
   "wordpress_categories_label": "Categories",
   "wordpress_tags_label": "WordPress Tags",
   "wordpress_select_type": "Select type",
-  "wordpress_add_cover_picture": "Add a cover picture"
+  "wordpress_add_cover_picture": "Add a cover picture",
+  "luna_headline": "Your post goes out on time.",
+  "luna_footer": "Schedule once, publish everywhere.",
+  "luna_forgot": "I forgot my password",
+  "luna_registration_closed": "Sign-up is closed at the moment.",
+  "luna_next_post": "Next post",
+  "luna_next_post_today": "The next post goes out today",
+  "luna_example_next": "3 signs you are losing customers",
+  "luna_example_hours": "Holiday opening hours",
+  "luna_example_backstage": "This week backstage",
+  "luna_published": "Published",
+  "luna_no_results_title": "No results yet",
+  "luna_no_results_text": "Connect a network and the numbers from your posts show up here.",
+  "luna_connect_network": "Connect network",
+  "extension_not_available": "To connect this channel you need to install a browser extension first.",
+  "extension_not_installed": "The browser extension is not installed or did not respond."
 }

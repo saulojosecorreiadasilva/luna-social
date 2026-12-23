@@ -1,16 +1,17 @@
 export const dynamic = 'force-dynamic';
 import '../global.scss';
+import '../luna.scss';
 import 'react-tooltip/dist/react-tooltip.css';
 import '@copilotkit/react-ui/styles.css';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Jost } from 'next/font/google';
 import clsx from 'clsx';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
 import UtmSaver from '@gitroom/helpers/utils/utm.saver';
 
-const jakartaSans = Plus_Jakarta_Sans({
-  weight: ['600', '500'],
+const jakartaSans = Jost({
+  weight: ['200', '400', '500'],
   style: ['normal', 'italic'],
   subsets: ['latin'],
 });

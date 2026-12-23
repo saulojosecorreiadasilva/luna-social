@@ -500,7 +500,7 @@ function PillToggle<T extends string>({
                 : 'text-customColor18 hover:text-textColor'
             }`}
             style={{
-              backgroundColor: selected ? '#22c55e' : 'transparent',
+              backgroundColor: selected ? '#32D583' : 'transparent',
             }}
           >
             {labelFor(opt)}

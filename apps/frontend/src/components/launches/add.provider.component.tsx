@@ -285,7 +285,7 @@ const ExtensionNotFound: FC = () => {
       <p className="text-[14px] text-textColor/80">
         {t(
           'extension_not_available',
-          'The Luna Social browser extension is not installed. You need to install it before connecting this channel.'
+          'To connect this channel you need to install a browser extension first.'
         )}
       </p>
       <div className="flex gap-[10px]">
@@ -351,7 +351,7 @@ const ChromeExtensionWarning: FC<{
           {t('extension_warning_cookies', 'We will store your cookies securely to facilitate the connection.')}
         </li>
         <li>
-          {t('extension_warning_responsibility', 'Luna Social does not take responsibility for any issues arising or account termination due to the use of this method.')}
+          {t('extension_warning_responsibility', 'We do not take responsibility for any issues arising or account termination due to the use of this method.')}
         </li>
       </ul>
       <div className="flex gap-[10px] mt-[8px]">
@@ -586,7 +586,7 @@ export const AddProviderComponent: FC<{
             toaster.show(
               t(
                 'extension_not_installed',
-                'Luna Social browser extension is not installed or not reachable.'
+                'The browser extension is not installed or did not respond.'
               ),
               'warning'
             );

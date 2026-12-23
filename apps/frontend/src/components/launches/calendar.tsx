@@ -58,6 +58,7 @@ import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import copy from 'copy-to-clipboard';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
+import { defaultPostHour } from '@gitroom/helpers/utils/default.post.hour';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { Button } from '@gitroom/react/form/button';
 
@@ -483,7 +484,7 @@ export const MonthView = () => {
             >
               <CalendarColumn
                 getDate={newDayjs(date.day).endOf('day')}
-                randomHour={true}
+                defaultHour={true}
               />
             </div>
           ))}
@@ -584,11 +585,11 @@ export const Calendar = () => {
 };
 export const CalendarColumn: FC<{
   getDate: dayjs.Dayjs;
-  randomHour?: boolean;
+  defaultHour?: boolean;
 }> = memo((props) => {
   const t = useT();
 
-  const { getDate, randomHour } = props;
+  const { getDate, defaultHour } = props;
   const [num, setNum] = useState(0);
   const user = useUser();
   const { canWrite } = useProfilePermissions();
@@ -825,8 +826,8 @@ export const CalendarColumn: FC<{
               }
             : {})}
           date={
-            randomHour
-              ? getDate.hour(Math.floor(Math.random() * 24))
+            defaultHour
+              ? defaultPostHour(getDate, newDayjs())
               : getDate.format('YYYY-MM-DDTHH:mm:ss') ===
                 newDayjs().startOf('hour').format('YYYY-MM-DDTHH:mm:ss')
               ? newDayjs().add(10, 'minute')
@@ -859,7 +860,7 @@ export const CalendarColumn: FC<{
       <div
         className={clsx(
           'relative flex flex-col flex-1 text-white rounded-[8px] min-h-[70px]',
-          canDrop && 'border border-[#612BD3]'
+          canDrop && 'border border-[#7C3AED]'
         )}
       >
         <div
@@ -1175,7 +1176,7 @@ const CalendarItem: FC<{
         <div
           className="absolute -top-[6px] -right-[6px] z-20 w-[16px] h-[16px] rounded-full flex items-center justify-center text-white text-[10px] cursor-pointer"
           style={{
-            backgroundColor: reviewStatus === 'APPROVAL' ? '#22c55e' : '#f59e0b',
+            backgroundColor: reviewStatus === 'APPROVAL' ? '#32D583' : '#f59e0b',
           }}
           data-tooltip-id="tooltip"
           data-tooltip-content={

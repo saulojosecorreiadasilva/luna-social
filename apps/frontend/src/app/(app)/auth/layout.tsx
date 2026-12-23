@@ -5,6 +5,7 @@ import { ReactNode } from 'react';
 import loadDynamic from 'next/dynamic';
 import { SourceCredit } from '@gitroom/frontend/components/ui/source-credit.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
+import { LunaClock } from '@gitroom/frontend/components/auth/luna.clock';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 export default async function AuthLayout({
   children,
@@ -14,22 +15,26 @@ export default async function AuthLayout({
   const t = await getT();
 
   return (
-    <div className="bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
-      {/*<style>{`html, body {overflow-x: hidden;}`}</style>*/}
+    <div className="luna-auth">
       <ReturnUrlComponent />
-      <div className="flex flex-col py-[40px] px-[20px] flex-1 lg:w-[600px] lg:flex-none rounded-[12px] text-white p-[12px] bg-[#1A1919]">
-        <div className="w-full max-w-[440px] mx-auto justify-center gap-[20px] h-full flex flex-col text-white">
+      <div className="luna-auth-side">
+        <div className="luna-auth-logo">
           <LogoTextComponent />
+        </div>
+        <LunaClock compact />
+        <div className="luna-auth-form">
+          <h1 className="luna-headline">
+            {t('luna_headline', 'Your post goes out on time.')}
+          </h1>
           <div className="flex">{children}</div>
+        </div>
+        <div className="luna-auth-foot">
+          {t('luna_footer', 'Schedule once, publish everywhere.')}
           <SourceCredit />
         </div>
       </div>
-      <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
-        <div className="text-center font-[300]">
-          Seu post sai na hora certa.
-          <br />
-          Até enquanto você dorme.
-        </div>
+      <div className="luna-auth-art">
+        <LunaClock />
       </div>
     </div>
   );

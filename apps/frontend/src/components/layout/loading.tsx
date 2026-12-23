@@ -7,7 +7,7 @@ const Spinner: FC<{
   color?: string;
   width?: number;
   height?: number;
-}> = ({ color = '#612bd3', width = 100, height = 100 }) => {
+}> = ({ color = '#7C3AED', width = 100, height = 100 }) => {
   const size = Math.min(width, height);
   const borderWidth = Math.max(2, Math.round(size / 8));
 

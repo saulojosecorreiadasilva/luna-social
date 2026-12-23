@@ -218,7 +218,7 @@ const RepostRuleRow: FC<RowProps> = ({
             }
             className="relative inline-flex h-[22px] w-[42px] shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none"
             style={{
-              backgroundColor: rule.enabled ? '#22c55e' : '#52525b',
+              backgroundColor: rule.enabled ? '#32D583' : '#52525b',
             }}
           >
             <span
@@ -230,8 +230,8 @@ const RepostRuleRow: FC<RowProps> = ({
           <span
             className="rounded-[4px] px-[8px] py-[2px] text-[10px] font-medium"
             style={{
-              backgroundColor: rule.enabled ? 'rgba(34,197,94,0.15)' : 'rgba(82,82,91,0.18)',
-              color: rule.enabled ? '#16a34a' : '#a1a1aa',
+              backgroundColor: rule.enabled ? 'rgba(50,213,131,0.15)' : 'rgba(82,82,91,0.18)',
+              color: rule.enabled ? '#32D583' : '#a1a1aa',
             }}
           >
             {rule.enabled

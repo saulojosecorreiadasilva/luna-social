@@ -1935,5 +1935,20 @@
   "wordpress_categories_label": "Categorias",
   "wordpress_tags_label": "Tags do WordPress",
   "wordpress_select_type": "Selecionar tipo",
-  "wordpress_add_cover_picture": "Adicionar uma imagem de capa"
+  "wordpress_add_cover_picture": "Adicionar uma imagem de capa",
+  "luna_headline": "Seu post sai na hora certa.",
+  "luna_footer": "Agende uma vez, publique em várias redes.",
+  "luna_forgot": "Esqueci minha senha",
+  "luna_registration_closed": "O cadastro está fechado no momento.",
+  "luna_next_post": "Próximo post",
+  "luna_next_post_today": "O próximo post sai hoje",
+  "luna_example_next": "3 sinais de que você perde cliente",
+  "luna_example_hours": "Horário de fim de ano",
+  "luna_example_backstage": "Bastidores da semana",
+  "luna_published": "Publicado",
+  "luna_no_results_title": "Ainda não há resultados",
+  "luna_no_results_text": "Conecte uma rede e os números dos seus posts aparecem aqui.",
+  "luna_connect_network": "Conectar rede",
+  "extension_not_available": "Para conectar este canal, instale antes a extensão do navegador.",
+  "extension_not_installed": "A extensão do navegador não está instalada ou não respondeu."
 }

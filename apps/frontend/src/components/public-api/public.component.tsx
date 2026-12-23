@@ -180,7 +180,7 @@ const DocsLinkButton = ({
   tooltip?: string;
 }) => (
   <a
-    className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+    className="cursor-pointer px-[16px] h-[36px] bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
     href={href}
     target="_blank"
     rel="noopener noreferrer"
@@ -251,7 +251,7 @@ const McpSection = ({
                 className={clsx(
                   'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors',
                   method === m
-                    ? 'bg-[#612BD3] text-white'
+                    ? 'bg-[#7C3AED] text-white'
                     : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
                 )}
                 onClick={() => setMethod(m)}
@@ -275,7 +275,7 @@ const McpSection = ({
                 className={clsx(
                   'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors',
                   activeClient === client
-                    ? 'bg-[#612BD3] text-white'
+                    ? 'bg-[#7C3AED] text-white'
                     : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
                 )}
                 onClick={() => setActiveClient(client)}
@@ -578,7 +578,7 @@ const ProfileApiKeySection = ({ profileId }: { profileId: string }) => {
           </div>
         </div>
         <div className="p-[20px]">
-          <button type="button" onClick={generateKey} className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]">
+          <button type="button" onClick={generateKey} className="cursor-pointer px-[16px] h-[36px] bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]">
             {t('generate_profile_api_key', 'Generate Key')}
           </button>
         </div>
@@ -618,7 +618,7 @@ const AgentSkillSection = ({ backendUrl }: { backendUrl: string }) => {
         </div>
         <div className="flex gap-[6px] shrink-0 pt-[2px]">
           <a
-            className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+            className="cursor-pointer px-[16px] h-[36px] bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
             href={skillUrl}
             target="_blank"
             rel="noreferrer"
@@ -748,7 +748,7 @@ export const PublicComponent = () => {
             className={clsx(
               'cursor-pointer px-[20px] h-[44px] text-[15px] font-[600] rounded-[8px] transition-colors',
               subTab === tab
-                ? 'bg-[#612BD3] text-white'
+                ? 'bg-[#7C3AED] text-white'
                 : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
             )}
             onClick={() => setSubTab(tab)}

@@ -2,7 +2,7 @@
 
 import useSWR from 'swr';
 import { useCallback, useMemo, useState } from 'react';
-import { capitalize, orderBy } from 'lodash';
+import { orderBy } from 'lodash';
 import clsx from 'clsx';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
 import SafeImage from '@gitroom/react/helpers/safe.image';
@@ -10,7 +10,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { RenderAnalytics } from '@gitroom/frontend/components/platform-analytics/render.analytics';
 import { Select } from '@gitroom/react/form/select';
 import { Button } from '@gitroom/react/form/button';
-import { useRouter } from 'next/navigation';
+import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { getPlatformIconPath } from '@gitroom/frontend/components/launches/helpers/platform-icon.helper';
@@ -33,7 +33,6 @@ const allowedIntegrations = [
 export const PlatformAnalytics = () => {
   const fetch = useFetch();
   const t = useT();
-  const router = useRouter();
   const { disableXAnalytics } = useVariables();
 
   const [current, setCurrent] = useState(0);
@@ -41,6 +40,7 @@ export const PlatformAnalytics = () => {
   const [refresh, setRefresh] = useState(false);
   const [collapseMenu, setCollapseMenu] = useCookie('collapseMenu', '0');
   const toaster = useToaster();
+  const addProvider = useAddProvider(() => mutate());
   const load = useCallback(async () => {
     const int = (
       await (await fetch('/integrations/list')).json()
@@ -52,7 +52,7 @@ export const PlatformAnalytics = () => {
     });
     return int.filter((f: any) => allowedIntegrations.includes(f.identifier));
   }, []);
-  const { data, isLoading } = useSWR('analytics-list', load, {
+  const { data, isLoading, mutate } = useSWR('analytics-list', load, {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
     revalidateIfStale: false,
@@ -146,27 +146,18 @@ export const PlatformAnalytics = () => {
 
   if (!sortedIntegrations.length && !isLoading) {
     return (
-      <div className="bg-newBgColorInner p-[20px] flex flex-col gap-[15px] transition-all flex-1 justify-center items-center text-center">
-        <div>
-          <img src="/peoplemarketplace.svg" />
-        </div>
-        <div className="text-[48px]">
-          {t('can_t_show_analytics_yet', "Can't show analytics yet")}
-          <br />
+      <div className="bg-newBgColorInner p-[20px] flex flex-col gap-[16px] flex-1 justify-center items-center text-center">
+        <h2 className="text-[32px] font-[200]">
+          {t('luna_no_results_title', 'No results yet')}
+        </h2>
+        <p className="text-[16px] max-w-[420px]">
           {t(
-            'you_have_to_add_social_media_channels',
-            'You have to add Social Media channels'
+            'luna_no_results_text',
+            'Connect a network and the numbers from your posts show up here.'
           )}
-        </div>
-        <div className="text-[20px]">
-          {t('supported', 'Supported:')}
-          {allowedIntegrations.map((p) => capitalize(p)).join(', ')}
-        </div>
-        <Button onClick={() => router.push('/launches')}>
-          {t(
-            'go_to_the_calendar_to_add_channels',
-            'Go to the calendar to add channels'
-          )}
+        </p>
+        <Button className="rounded-[8px] !h-[48px]" onClick={addProvider}>
+          {t('luna_connect_network', 'Connect network')}
         </Button>
       </div>
     );

@@ -21,7 +21,7 @@ const NODE_TYPE_LABELS: Record<string, string> = {
 };
 
 const NODE_TYPE_COLORS: Record<string, string> = {
-  TRIGGER: '#22c55e',
+  TRIGGER: '#32D583',
   CONDITION: '#eab308',
   REPLY_COMMENT: '#3b82f6',
   SEND_DM: '#a855f7',

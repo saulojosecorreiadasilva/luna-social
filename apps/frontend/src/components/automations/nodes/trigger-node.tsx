@@ -74,7 +74,7 @@ export const TriggerNode: FC<NodeProps> = memo(({ data, selected }) => {
           height="16"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#22c55e"
+          stroke="#32D583"
           strokeWidth="2"
         >
           <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" />

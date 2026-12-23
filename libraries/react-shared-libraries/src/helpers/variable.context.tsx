@@ -30,6 +30,8 @@ interface VariableContextInterface {
   sentryDsn: string;
   extensionId: string;
   showSourceCodeLink?: boolean;
+  googleLogin?: boolean;
+  registrationClosed?: boolean;
 }
 const VariableContext = createContext({
   stripeClient: '',

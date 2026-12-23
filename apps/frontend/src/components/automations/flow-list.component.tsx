@@ -237,7 +237,7 @@ const STATUS_BADGE_STYLE: Record<
   FlowStatus,
   { bg: string; color: string }
 > = {
-  ACTIVE: { bg: 'rgba(34,197,94,0.15)', color: '#16a34a' },
+  ACTIVE: { bg: 'rgba(50,213,131,0.15)', color: '#32D583' },
   PAUSED: { bg: 'rgba(82,82,91,0.18)', color: '#a1a1aa' },
   DRAFT: { bg: 'rgba(245,158,11,0.15)', color: '#d97706' },
   ARCHIVED: { bg: 'rgba(82,82,91,0.18)', color: '#a1a1aa' },
@@ -297,7 +297,7 @@ const FlowRow: FC<RowProps> = ({ flow, isLast, onToggle, onEdit, onDelete }) => 
             }
             className="relative inline-flex h-[22px] w-[42px] shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             style={{
-              backgroundColor: isActive ? '#22c55e' : '#52525b',
+              backgroundColor: isActive ? '#32D583' : '#52525b',
             }}
           >
             <span

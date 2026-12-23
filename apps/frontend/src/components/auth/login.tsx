@@ -25,8 +25,20 @@ export function Login() {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
-  const { isGeneral, neynarClientId, billingEnabled, genericOauth } =
-    useVariables();
+  const {
+    isGeneral,
+    neynarClientId,
+    billingEnabled,
+    genericOauth,
+    googleLogin,
+    registrationClosed,
+  } = useVariables();
+  const hasSocialLogin =
+    !isGeneral ||
+    genericOauth ||
+    googleLogin ||
+    !!neynarClientId ||
+    billingEnabled;
   const resolver = useMemo(() => {
     return classValidatorResolver(LoginUserDto);
   }, []);
@@ -64,22 +76,19 @@ export function Login() {
     <FormProvider {...form}>
       <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex flex-col flex-1">
-          <div>
-            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
-              {t('sign_in', 'Sign In')}
-            </h1>
-          </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
-            {t('continue_with', 'Continue With')}
-          </div>
           <div className="flex flex-col">
+            {hasSocialLogin && (
+              <>
+                <div className="mb-[12px]">
+                  {t('continue_with', 'Continue With')}
+                </div>
             {isGeneral && genericOauth ? (
               <OauthProvider />
             ) : !isGeneral ? (
               <GithubProvider />
             ) : (
               <div className="gap-[8px] flex">
-                <GoogleProvider />
+                {googleLogin && <GoogleProvider />}
                 {!!neynarClientId && <FarcasterProvider />}
                 {billingEnabled && <WalletProvider />}
               </div>
@@ -92,6 +101,8 @@ export function Login() {
                 <div className="px-[16px]">{t('or', 'or')}</div>
               </div>
             </div>
+              </>
+            )}
             <div className="flex flex-col gap-[12px]">
               <div className="text-textColor">
                 <Input
@@ -99,16 +110,20 @@ export function Login() {
                   translationKey="label_email"
                   {...form.register('email')}
                   type="email"
-                  placeholder={t('email_address', 'Email Address')}
+                  autoComplete="email"
                 />
-                <Input
-                  label="Password"
-                  translationKey="label_password"
-                  {...form.register('password')}
-                  autoComplete="off"
-                  type="password"
-                  placeholder={t('label_password', 'Password')}
-                />
+                <div className="luna-password">
+                  <Input
+                    label="Password"
+                    translationKey="label_password"
+                    {...form.register('password')}
+                    autoComplete="current-password"
+                    type="password"
+                  />
+                  <Link href="/auth/forgot" className="luna-forgot luna-forgot-top">
+                    {t('luna_forgot', 'I forgot my password')}
+                  </Link>
+                </div>
               </div>
               {notActivated && (
                 <div className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4">
@@ -126,30 +141,23 @@ export function Login() {
                   </Link>
                 </div>
               )}
-              <div className="text-center mt-6">
+              <div className="text-center mt-[6px]">
                 <div className="w-full flex">
-                  <Button
-                    type="submit"
-                    className="flex-1 rounded-[10px] !h-[52px]"
-                    loading={loading}
-                  >
+                  <Button type="submit" className="flex-1" loading={loading}>
                     {t('sign_in_1', 'Sign in')}
                   </Button>
                 </div>
-                <p className="mt-4 text-sm">
-                  {t('don_t_have_an_account', "Don't Have An Account?")}&nbsp;
-                  <Link href="/auth" className="underline cursor-pointer">
-                    {t('sign_up', 'Sign Up')}
-                  </Link>
-                </p>
-                <p className="mt-4 text-sm">
-                  <Link
-                    href="/auth/forgot"
-                    className="underline hover:font-bold cursor-pointer"
-                  >
-                    {t('forgot_password', 'Forgot password')}
-                  </Link>
-                </p>
+                <Link href="/auth/forgot" className="luna-forgot luna-forgot-bottom">
+                  {t('luna_forgot', 'I forgot my password')}
+                </Link>
+                {!registrationClosed && (
+                  <p className="mt-4">
+                    {t('don_t_have_an_account', "Don't Have An Account?")}&nbsp;
+                    <Link href="/auth" className="underline cursor-pointer">
+                      {t('sign_up', 'Sign Up')}
+                    </Link>
+                  </p>
+                )}
               </div>
             </div>
           </div>

@@ -1,29 +1,29 @@
 :root {
   .dark {
     --new-back-drop: #000;
-    --new-settings: #242323;
-    --new-border: #252525;
-    --new-bgColor: #0e0e0e;
-    --new-bgColorInner: #1a1919;
-    --new-sep: #454444;
-    --new-bgLineColor: #212121;
-    --new-textItemFocused: #1a1919;
-    --new-textItemBlur: #999999;
-    --new-boxFocused: #fff;
-    --new-textColor: 255 255 255;
-    --new-blockSeparator: #272626;
-    --new-btn-simple: #313030;
-    --new-btn-text: #ffffff;
+    --new-settings: #0F101A;
+    --new-border: #26273A;
+    --new-bgColor: #05060A;
+    --new-bgColorInner: #0F101A;
+    --new-sep: #3A3850;
+    --new-bgLineColor: #26273A;
+    --new-textItemFocused: #05060A;
+    --new-textItemBlur: #ABA7C2;
+    --new-boxFocused: #F6F4FF;
+    --new-textColor: 246 244 255;
+    --new-blockSeparator: #26273A;
+    --new-btn-simple: #26273A;
+    --new-btn-text: #F6F4FF;
     --new-btn-primary: #7C3AED;
-    --new-ai-btn: #d82d7e;
-    --new-box-hover: #201f1f;
-    --new-table-border: #2b2b2b;
-    --new-table-header: #1e1d1d;
-    --new-table-text: #9c9c9c;
-    --new-table-text-focused: #fc69ff;
-    --new-small-strips: #191818;
-    --new-big-strips: #161515;
-    --new-col-color: #2c2b2b;
+    --new-ai-btn: #7C3AED;
+    --new-box-hover: #17182A;
+    --new-table-border: #26273A;
+    --new-table-header: #151624;
+    --new-table-text: #ABA7C2;
+    --new-table-text-focused: #A78BFA;
+    --new-small-strips: #12131F;
+    --new-big-strips: #0B0C14;
+    --new-col-color: #26273A;
     --new-menu-dots: #696868;
     --new-menu-hover: #fff;
     --menu-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.5);
@@ -51,7 +51,7 @@
     --new-bgColor: #f0f2f4;
     --new-bgColorInner: #ffffff;
     --new-bgLineColor: #e7e9eb;
-    --new-textItemFocused: #cd266c;
+    --new-textItemFocused: #7C3AED;
     --new-textItemBlur: #777b7f;
     --new-boxFocused: #ebe8ff;
     --new-textColor: 14 14 14;
@@ -59,12 +59,12 @@
     --new-btn-simple: #eceef1;
     --new-btn-text: #0e0e0e;
     --new-btn-primary: #7C3AED;
-    --new-ai-btn: #c5219f;
+    --new-ai-btn: #7C3AED;
     --new-box-hover: #f4f6f8;
     --new-table-border: #e7e9eb;
     --new-table-header: #f5f7f9;
     --new-table-text: #777b7f;
-    --new-table-text-focused: #fc69ff;
+    --new-table-text-focused: #7C3AED;
     --new-small-strips: #191818;
     --new-big-strips: #f5f7f9;
     --new-col-color: #eff1f3;
@@ -98,10 +98,10 @@
 
 :root {
   .dark {
-    --color-primary: #0e0e0e;
-    --color-secondary: #090b13;
-    --color-text: #ffffff;
-    --color-third: #080b13;
+    --color-primary: #05060A;
+    --color-secondary: #0F101A;
+    --color-text: #F6F4FF;
+    --color-third: #0F101A;
     --color-forth: #7C3AED;
     --color-fifth: var(--new-bgLineColor);
     --color-sixth: var(--new-table-header);
@@ -137,7 +137,7 @@
     --color-custom25: #2e3336;
     --color-custom26: #1d9bf0;
     --color-custom27: #71767b;
-    --color-custom28: #b69dec;
+    --color-custom28: #A78BFA;
     --color-custom29: #291259;
     --color-custom30: #7C3AED;
     --color-custom31: #0f1727;
@@ -154,7 +154,7 @@
     --color-custom42: #32d583;
     --color-custom43: #425379;
     --color-custom44: #283450;
-    --color-custom45: #832ad5;
+    --color-custom45: #7C3AED;
     --color-custom46: #658dac;
     --color-custom47: #182034;
     --color-custom48: #080b14;
@@ -207,7 +207,7 @@
     --color-custom25: #2e3336;
     --color-custom26: #1d9bf0;
     --color-custom27: #71767b;
-    --color-custom28: #b69dec;
+    --color-custom28: #7C3AED;
     --color-custom29: #291259;
     --color-custom30: #efefef;
     --color-custom31: #e0e0e0;
@@ -224,7 +224,7 @@
     --color-custom42: #32d583;
     --color-custom43: #425379;
     --color-custom44: #283450;
-    --color-custom45: #832ad5;
+    --color-custom45: #7C3AED;
     --color-custom46: #658dac;
     --color-custom47: #182034;
     --color-custom48: #fff;

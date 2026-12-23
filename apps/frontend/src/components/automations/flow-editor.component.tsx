@@ -62,7 +62,7 @@ const REVERSE_NODE_TYPE_MAP: Record<string, string> = {
 };
 
 const NODE_TOOLBAR_CONFIG = [
-  { type: 'trigger', color: '#22c55e', labelKey: 'node_trigger', label: 'Trigger', descKey: 'node_trigger_desc', desc: 'Instagram comment' },
+  { type: 'trigger', color: '#32D583', labelKey: 'node_trigger', label: 'Trigger', descKey: 'node_trigger_desc', desc: 'Instagram comment' },
   { type: 'condition', color: '#eab308', labelKey: 'node_condition', label: 'Condition', descKey: 'node_condition_desc', desc: 'Filter by keywords' },
   { type: 'replyComment', color: '#3b82f6', labelKey: 'node_reply', label: 'Reply Comment', descKey: 'node_reply_desc', desc: 'Public reply' },
   { type: 'sendDm', color: '#a855f7', labelKey: 'node_dm', label: 'Send DM', descKey: 'node_dm_desc', desc: 'Private message' },
@@ -596,7 +596,7 @@ const FlowEditorInner: FC<FlowEditorProps> = ({ id }) => {
             nodeColor={(n) => {
               switch (n.type) {
                 case 'trigger':
-                  return '#22c55e';
+                  return '#32D583';
                 case 'condition':
                   return '#eab308';
                 case 'replyComment':
