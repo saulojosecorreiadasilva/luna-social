@@ -1,0 +1,148 @@
+import { chromium } from 'playwright';
+import { execSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const BASE = 'http://localhost:4007';
+const OUT = '/tmp/prints';
+const EMAIL = 'teste@example.com';
+const PASS = process.env.TEST_PASS;
+const SIZES = { pc: { width: 1440, height: 900 }, cel: { width: 390, height: 844 } };
+const report = [];
+const note = (line) => {
+  report.push(line);
+  console.log(line);
+};
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch();
+const context = (viewport, extra = {}) =>
+  browser.newContext({ viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', ...extra });
+
+async function shot(page, name) {
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: `${OUT}/${name}.png` });
+  const info = await page.evaluate(() => {
+    const small = new Set();
+    for (const el of document.querySelectorAll('body *')) {
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!own || !el.getClientRects().length || el.closest('svg')) continue;
+      if (parseFloat(getComputedStyle(el).fontSize) < 13) small.add(el.textContent.trim().slice(0, 30));
+    }
+    return { scroll: document.documentElement.scrollWidth, width: window.innerWidth, small: [...small].slice(0, 8) };
+  });
+  note(`${name}: largura ${info.width}, conteudo ${info.scroll}${info.scroll > info.width ? ' (ROLA PARA O LADO)' : ''}${info.small.length ? `, menor que 13px: ${JSON.stringify(info.small)}` : ''}`);
+}
+
+async function step(name, fn) {
+  try {
+    await fn();
+  } catch (error) {
+    note(`FALHOU ${name}: ${String(error.message).split('\n')[0]}`);
+  }
+}
+
+// 1. Login sem sessao, em varios tamanhos.
+for (const [name, viewport] of Object.entries({ ...SIZES, tablet: { width: 900, height: 800 }, cel360: { width: 360, height: 740 }, celbaixo: { width: 390, height: 600 } })) {
+  await step(`login-${name}`, async () => {
+    const page = await (await context(viewport)).newPage();
+    await page.goto(`${BASE}/auth/login`, { waitUntil: 'networkidle' });
+    await shot(page, `login-${name}`);
+  });
+}
+
+// 2. Usuario de teste e entrada pela tela.
+const ctx = await context(SIZES.pc);
+const page = await ctx.newPage();
+const register = await page.request.post(`${BASE}/api/auth/register`, {
+  data: { email: EMAIL, password: PASS, company: 'Teste', provider: 'LOCAL', providerToken: '' },
+});
+note(`cadastro do usuario de teste: ${register.status()}`);
+await ctx.clearCookies();
+await page.goto(`${BASE}/auth/login`, { waitUntil: 'networkidle' });
+await page.fill('input[autocomplete="email"]', EMAIL);
+await page.fill('input[autocomplete="current-password"]', PASS);
+await page.click('button[type="submit"]');
+await page.waitForURL((url) => !url.pathname.startsWith('/auth'), { timeout: 30000 });
+note('entrar pela tela: ok');
+const session = await ctx.storageState();
+
+async function screen(name, path, after) {
+  for (const [size, viewport] of Object.entries(SIZES)) {
+    await step(`${name}-${size}`, async () => {
+      const c = await context(viewport, { storageState: session });
+      const p = await c.newPage();
+      await p.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+      await p.keyboard.press('Escape');
+      if (after) await after(p);
+      await shot(p, `${name}-${size}`);
+      await c.close();
+    });
+  }
+}
+
+await screen('resultados-vazios', '/analytics');
+await screen('conectar-redes', '/analytics', (p) => p.getByRole('button', { name: 'Conectar rede' }).click());
+
+// 3. Canal falso, so no banco de teste: nao fala com nenhuma rede.
+const sql = (query) =>
+  execSync(`docker exec -i postiz-postgres psql -U postiz-user -d postiz-db-local -tA`, { input: query }).toString().trim();
+sql(`INSERT INTO "Integration" (id,"internalId","organizationId",name,"providerIdentifier",type,token,"tokenExpiration","profileId","updatedAt")
+  SELECT 'canal-teste','canal-teste',o.id,'Canal de teste','linkedin','social','falso','2035-01-01',
+    (SELECT p.id FROM "Profile" p WHERE p."organizationId"=o.id AND p."isDefault" LIMIT 1), now() FROM "Organization" o LIMIT 1;`);
+
+// 4. Ponta a ponta pela API, com a sessao do usuario de teste.
+await step('ponta-a-ponta', async () => {
+  const when = new Date(Date.now() + 2 * 86400000);
+  const body = (type) => ({
+    type, shortLink: false, date: when.toISOString(), tags: [],
+    posts: [{ integration: { id: 'canal-teste' }, value: [{ content: 'Post de teste', image: [] }], settings: { __type: 'linkedin' } }],
+  });
+  const call = async (label, method, path, data) => {
+    const res = await page.request.fetch(`${BASE}/api${path}`, { method, data });
+    note(`${label}: ${res.status()}${res.ok() ? '' : ' ' + (await res.text()).slice(0, 200)}`);
+    return res.ok() ? res.json().catch(() => null) : null;
+  };
+  await call('criar rascunho', 'POST', '/posts', body('draft'));
+  const scheduled = await call('agendar', 'POST', '/posts', body('schedule'));
+  const id = scheduled?.[0]?.postId;
+  await screen('calendario-com-posts-semana', '/launches?display=week');
+  await screen('calendario-com-posts-mes', '/launches?display=month');
+  if (id) {
+    await call('editar a hora', 'PUT', `/posts/${id}/date`, { date: new Date(when.getTime() + 3600000).toISOString() });
+    const group = sql(`SELECT "group" FROM "Post" WHERE id='${id.replace(/'/g, '')}';`);
+    await call('apagar', 'DELETE', `/posts/${group}`);
+  }
+});
+
+await screen('calendario-semana', '/launches?display=week');
+await screen('calendario-mes', '/launches?display=month');
+await screen('calendario-lista', '/launches?display=list');
+await screen('criar-post', '/launches?display=month', (p) => p.locator('div.flex-1.flex.px-\\[5px\\]').last().click());
+await screen('midia', '/media');
+await screen('respostas', '/automations');
+await screen('configuracoes', '/settings');
+await step('tema-claro', async () => {
+  const c = await context(SIZES.pc, { storageState: session });
+  await c.addInitScript(() => localStorage.setItem('mode', 'light'));
+  const p = await c.newPage();
+  await p.goto(`${BASE}/launches?display=week`, { waitUntil: 'networkidle' });
+  await shot(p, 'calendario-tema-claro-pc');
+});
+
+// 5. Cadastro fechado.
+execSync('DISABLE_REGISTRATION=true docker compose up -d postiz', { cwd: process.env.GITHUB_WORKSPACE, stdio: 'ignore' });
+await step('cadastro-fechado', async () => {
+  const c = await context(SIZES.cel);
+  const p = await c.newPage();
+  for (let i = 0; i < 60; i++) {
+    await p.waitForTimeout(5000);
+    if ((await p.goto(`${BASE}/auth/login`).catch(() => null))?.ok()) break;
+  }
+  await p.goto(`${BASE}/auth`, { waitUntil: 'networkidle' });
+  note(`cadastro fechado, /auth leva para: ${new URL(p.url()).pathname}`);
+  await p.goto(`${BASE}/auth/register`, { waitUntil: 'networkidle' });
+  await shot(p, 'cadastro-fechado-cel');
+});
+
+writeFileSync(`${OUT}/relatorio.txt`, report.join('\n'));
+await browser.close();

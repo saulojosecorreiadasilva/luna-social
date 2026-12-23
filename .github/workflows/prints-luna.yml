@@ -1,0 +1,84 @@
+name: "Prints Luna (banco vazio)"
+
+# Monta o sistema no runner, sem publicar imagem, e tira prints com dados de teste.
+on:
+  push:
+    branches:
+      - 'luna-etapa-*'
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.1
+          run_install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - run: pnpm test:orchestrator
+
+  prints:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Montar a imagem (sem publicar)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.dev
+          load: true
+          push: false
+          tags: luna-social:teste
+      - name: Subir com banco vazio
+        run: |
+          JWT=$(openssl rand -hex 32); ENC=$(openssl rand -hex 32); PASS="T!$(openssl rand -hex 12)"
+          echo "::add-mask::$JWT"; echo "::add-mask::$ENC"; echo "::add-mask::$PASS"
+          echo "TEST_PASS=$PASS" >> "$GITHUB_ENV"
+          cat > /tmp/override.yaml <<YAML
+          services:
+            postiz:
+              image: luna-social:teste
+              environment:
+                JWT_SECRET: '$JWT'
+                ENCRYPTION_KEY: '$ENC'
+                NOT_SECURED: 'true'
+                DISABLE_REGISTRATION: '\${DISABLE_REGISTRATION:-false}'
+          YAML
+          echo "COMPOSE_FILE=docker-compose.yaml:/tmp/override.yaml" >> "$GITHUB_ENV"
+          export COMPOSE_FILE=docker-compose.yaml:/tmp/override.yaml
+          docker compose up -d postiz temporal temporal-admin-tools
+          for i in $(seq 1 90); do
+            curl -fsS -o /dev/null http://localhost:4007/auth/login && curl -sS -o /dev/null -w '%{http_code}' http://localhost:4007/api/auth/can-register | grep -q 200 && break
+            sleep 5
+          done
+          curl -fsS -o /dev/null http://localhost:4007/auth/login
+      - name: Conferir a renovacao de acesso no Temporal
+        run: |
+          sleep 60
+          docker exec temporal-admin-tools temporal workflow describe -w refresh-tokens-cron | tee /tmp/cron.txt | head -20
+          docker logs postiz 2>&1 | grep -ciE "reconcile.*falhou" || true
+      - name: Prints
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.55.0 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cp "$GITHUB_WORKSPACE/.github/luna-prints/prints.mjs" .
+          node prints.mjs
+      - name: Log do sistema (se falhar)
+        if: failure()
+        run: docker logs postiz 2>&1 | grep -iE "error|falhou" | tail -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prints
+          path: /tmp/prints
+          retention-days: 7
