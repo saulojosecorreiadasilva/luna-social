@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'luna-etapa-*'
+      - 'luna-sentry'
 
 permissions:
   contents: read
@@ -26,8 +27,14 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
       - run: pnpm test:orchestrator
+      # Na branch do Sentry nao ha prints: so confere se o projeto compila.
+      - if: github.ref_name == 'luna-sentry'
+        run: pnpm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
   prints:
+    if: startsWith(github.ref_name, 'luna-etapa-')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

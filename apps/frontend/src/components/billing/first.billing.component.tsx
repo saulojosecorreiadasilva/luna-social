@@ -7,7 +7,6 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { loadStripe, Stripe } from '@stripe/stripe-js';
 import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
 import { LanguageComponent } from '@gitroom/frontend/components/layout/language.component';
-import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
 import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
 import dynamic from 'next/dynamic';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
@@ -152,7 +151,6 @@ export const FirstBillingComponent = () => {
             <div className="w-[1px] h-[20px] bg-blockSeparator" />
             <LanguageComponent />
             <div className="w-[1px] h-[20px] bg-blockSeparator" />
-            <AttachToFeedbackIcon />
             <DeveloperIconComponent />
             {/*<NotificationComponent />*/}
             <div className="hover:text-newTextColor">

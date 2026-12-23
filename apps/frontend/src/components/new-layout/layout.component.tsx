@@ -41,7 +41,6 @@ import { ProfileSelector } from '@gitroom/frontend/components/layout/profile.sel
 import { StreakComponent } from '@gitroom/frontend/components/layout/streak.component';
 import { PreConditionComponent } from '@gitroom/frontend/components/layout/pre-condition.component';
 import { NoProfileAssignedComponent } from '@gitroom/frontend/components/layout/no-profile-assigned.component';
-import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
 import { FirstBillingComponent } from '@gitroom/frontend/components/billing/first.billing.component';
 
 const jakartaSans = Jost({
@@ -141,7 +140,6 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <div className="w-[1px] h-[20px] bg-blockSeparator" />
                           <LanguageComponent />
                           <div className="w-[1px] h-[20px] bg-blockSeparator" />
-                          <AttachToFeedbackIcon />
                           <NotificationComponent />
                         </div>
                       </div>

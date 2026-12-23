@@ -1,44 +1,30 @@
 import * as Sentry from '@sentry/nestjs';
-import { nodeProfilingIntegration } from '@sentry/profiling-node';
-import { capitalize } from 'lodash';
+import { sentryBaseOptions } from '@gitroom/helpers/sentry/scrub';
 
-export const initializeSentry = (appName: string, allowLogs = false) => {
+export const initializeSentry = (appName: string) => {
   if (!process.env.NEXT_PUBLIC_SENTRY_DSN) {
     return null;
   }
 
   try {
+    const options = sentryBaseOptions(appName);
     Sentry.init({
-      initialScope: {
-        tags: {
-          service: appName,
-          component: 'nestjs',
-        },
-        contexts: {
-          app: {
-            name: `Postiz ${capitalize(appName)}`,
-          },
-        },
-      },
-      environment: process.env.NODE_ENV || 'development',
+      ...options,
       dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-      spotlight: process.env.SENTRY_SPOTLIGHT === '1',
+      environment: process.env.NODE_ENV || 'development',
       integrations: [
-        // Add our Profiling integration
-        nodeProfilingIntegration(),
-        Sentry.consoleLoggingIntegration({ levels: ['log', 'info', 'warn', 'error', 'debug', 'assert', 'trace'] }),
+        Sentry.httpIntegration({ maxIncomingRequestBodySize: 'none' }),
         Sentry.openAIIntegration({
-          recordInputs: true,
-          recordOutputs: true,
+          recordInputs: false,
+          recordOutputs: false,
+        }),
+        Sentry.vercelAIIntegration({
+          recordInputs: false,
+          recordOutputs: false,
         }),
       ],
-      tracesSampleRate: 1.0,
-      enableLogs: true,
-
-      // Profiling
-      profileSessionSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.45,
-      profileLifecycle: 'trace',
     });
+    console.log(`Sentry ligado: ${appName} ${options.release || ''}`);
   } catch (err) {
     console.log(err);
   }
