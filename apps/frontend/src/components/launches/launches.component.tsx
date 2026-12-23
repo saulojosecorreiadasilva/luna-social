@@ -1,5 +1,8 @@
 'use client';
 
+import { LunaMobileHome } from '@gitroom/frontend/components/luna/luna.mobile.home';
+import { useIsMobile } from '@gitroom/frontend/components/luna/use.is.mobile';
+
 import { AddProviderButton } from '@gitroom/frontend/components/launches/add.provider.component';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import SafeImage from '@gitroom/react/helpers/safe.image';
@@ -352,6 +355,8 @@ export const LaunchesComponent = () => {
   const fireEvents = useFireEvents();
   const t = useT();
   const [reload, setReload] = useState(false);
+  const mobile = useIsMobile();
+  const [channelsOpen, setChannelsOpen] = useState(false);
   const [collapseMenu, setCollapseMenu] = useCookie('collapseMenu', '0');
   const [mode] = useCookie('mode', 'dark');
   const { isLoading, data: integrations, mutate } = useIntegrationList();
@@ -492,6 +497,8 @@ export const LaunchesComponent = () => {
       <CalendarWeekProvider integrations={sortedIntegrations}>
         <div
           className={clsx(
+            channelsOpen && 'luna-channels-open',
+            'luna-channels',
             'flex relative flex-col',
             collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]'
           )}
@@ -586,7 +593,14 @@ export const LaunchesComponent = () => {
             </div>
           </div>
         </div>
-        <div className="bg-newBgColorInner flex-1 flex-col flex p-[20px] gap-[12px]">
+        {mobile && (
+          <LunaMobileHome
+            update={update}
+            channelsOpen={channelsOpen}
+            toggleChannels={() => setChannelsOpen(!channelsOpen)}
+          />
+        )}
+        <div className="luna-calendar bg-newBgColorInner flex-1 flex-col flex p-[20px] gap-[12px]">
           <Filters />
           <div className="flex-1 flex">
             <Calendar />

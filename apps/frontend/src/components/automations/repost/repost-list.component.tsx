@@ -105,7 +105,7 @@ export const RepostListComponent: FC = () => {
 
   return (
     <div className="flex flex-col gap-[16px]">
-      <div className="flex items-center justify-between">
+      <div className="luna-head flex items-center justify-between">
         <div>
           <h1 className="text-[20px] font-semibold text-textColor">
             {t('repost_list_title', 'Repost')}
@@ -136,7 +136,7 @@ export const RepostListComponent: FC = () => {
         </div>
       ) : (
         <div className="rounded-[8px] border border-fifth bg-sixth overflow-hidden">
-          <table className="w-full text-left text-[13px]">
+          <table className="luna-table w-full text-left text-[13px]">
             <thead className="bg-newBgColorInner text-[11px] uppercase tracking-wide text-customColor18">
               <tr>
                 <th className="px-[16px] py-[12px] w-[140px]">

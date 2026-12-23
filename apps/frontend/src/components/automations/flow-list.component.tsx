@@ -123,7 +123,7 @@ export const FlowListComponent: FC = () => {
 
   return (
     <div className="flex flex-col gap-[16px] p-[24px] flex-1">
-      <div className="flex items-center justify-between">
+      <div className="luna-head flex items-center justify-between">
         <div>
           <h1 className="text-[20px] font-semibold text-textColor">
             {t('automacoes', 'Automations')}
@@ -135,7 +135,7 @@ export const FlowListComponent: FC = () => {
             )}
           </p>
         </div>
-        <div className="flex items-center gap-[8px]">
+        <div className="luna-head-buttons flex items-center gap-[8px]">
           <button
             onClick={() => router.push('/automacoes/logs')}
             className="rounded-[4px] border border-fifth bg-sixth px-[16px] py-[8px] text-[14px] text-textColor hover:border-btnPrimary/50 transition-colors"
@@ -182,7 +182,7 @@ export const FlowListComponent: FC = () => {
         </div>
       ) : (
         <div className="rounded-[8px] border border-fifth bg-sixth overflow-hidden">
-          <table className="w-full text-left text-[13px]">
+          <table className="luna-table w-full text-left text-[13px]">
             <thead className="bg-newBgColorInner text-[11px] uppercase tracking-wide text-customColor18">
               <tr>
                 <th className="px-[16px] py-[12px] w-[160px]">

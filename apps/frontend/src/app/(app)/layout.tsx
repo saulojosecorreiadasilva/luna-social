@@ -1,6 +1,13 @@
 import { SentryComponent } from '@gitroom/frontend/components/layout/sentry.component';
 
 export const dynamic = 'force-dynamic';
+
+// Celular: permite usar a area segura do aparelho (env(safe-area-inset-*)).
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover' as const,
+};
 import '../global.scss';
 import '../luna.scss';
 import 'react-tooltip/dist/react-tooltip.css';

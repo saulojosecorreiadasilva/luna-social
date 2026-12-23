@@ -21,6 +21,55 @@ const context = (viewport, extra = {}) =>
 let failed = false;
 const is404 = async (page) => (await page.getByText('This page could not be found').count()) > 0;
 
+// Conteudo cortado: passa da tela ou de um pai que esconde o excesso.
+const findClipped = (page) =>
+  page.evaluate(() => {
+    const out = new Set();
+    for (const el of document.querySelectorAll('body *')) {
+      const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!text && !el.matches('input,select,textarea,button,img,a')) continue;
+      if (el.closest('svg,[aria-hidden="true"],.copilotKitWindow')) continue;
+      const r = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      if (!r.width || !r.height || style.visibility === 'hidden' || style.opacity === '0') continue;
+      let left = 0;
+      let right = window.innerWidth;
+      let wanted = false; // rolagem lateral de proposito ou reticencias
+      for (let a = el; a && a !== document.body; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.textOverflow === 'ellipsis') wanted = true;
+        if (a === el) continue;
+        if (/auto|scroll/.test(s.overflowX) && a.scrollWidth > a.clientWidth) wanted = true;
+        if (s.overflowX !== 'visible') {
+          const b = a.getBoundingClientRect();
+          left = Math.max(left, b.left);
+          right = Math.min(right, b.right);
+        }
+      }
+      if (!wanted && (r.right > right + 1.5 || r.left < left - 1.5))
+        out.add((el.textContent.trim() || el.getAttribute('aria-label') || el.tagName).slice(0, 30));
+    }
+    return [...out].slice(0, 8);
+  });
+
+// Rola tudo ate o fim: nada pode ficar atras da barra de baixo.
+const findCovered = (page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector('.luna-bar');
+    if (!bar || !bar.getClientRects().length) return [];
+    for (const el of [document.scrollingElement, ...document.querySelectorAll('body *')]) el.scrollTop = el.scrollHeight;
+    const top = bar.getBoundingClientRect().top;
+    const out = new Set();
+    for (const el of document.querySelectorAll('.luna-content *')) {
+      const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!text && !el.matches('input,select,textarea,button')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && r.bottom > top + 1.5) out.add((el.textContent.trim() || el.tagName).slice(0, 30));
+    }
+    for (const el of [document.scrollingElement, ...document.querySelectorAll('body *')]) el.scrollTop = 0;
+    return [...out].slice(0, 5);
+  });
+
 async function shot(page, name) {
   await page.waitForTimeout(2000);
   if (await is404(page)) {
@@ -60,6 +109,22 @@ async function shot(page, name) {
     return out;
   });
   for (const problem of overlap) note(`${name}: ${problem}`);
+  const mobile = info.width < 768;
+  const editor = name.startsWith('criar-post') || name.startsWith('tocar-no-post');
+  const clipped = await findClipped(page);
+  if (clipped.length) {
+    // O editor de post so muda no item 3 da Etapa 2; no computador nada mudou de desenho.
+    const fails = mobile && !editor;
+    failed ||= fails;
+    note(`${name}: ${fails ? 'FALHOU ' : ''}conteudo cortado${editor ? ' (editor, item 3)' : ''}: ${JSON.stringify(clipped)}`);
+  }
+  if (mobile && !editor) {
+    const covered = await findCovered(page);
+    if (covered.length) {
+      failed = true;
+      note(`${name}: FALHOU coberto pela barra: ${JSON.stringify(covered)}`);
+    }
+  }
   note(`${name}: largura ${info.width}, conteudo ${info.scroll}${info.scroll > info.width ? ' (ROLA PARA O LADO)' : ''}${info.small.length ? `, menor que 13px: ${JSON.stringify(info.small)}` : ''}`);
 }
 
@@ -102,6 +167,10 @@ await page.goto(`${BASE}/endereco-que-nao-existe`, { waitUntil: 'networkidle' })
 const detects = await is404(page);
 failed ||= !detects;
 note(`verificador de 404: ${detects ? 'ok' : 'FALHOU'}`);
+await page.setContent('<div style="width:100px;overflow:hidden;white-space:nowrap"><span>texto de proposito maior que a caixa que o esconde</span></div>');
+const sees = (await findClipped(page)).length > 0;
+failed ||= !sees;
+note(`verificador de corte: ${sees ? 'ok' : 'FALHOU'}`);
 
 async function screen(name, path, after) {
   for (const [size, viewport] of Object.entries(SIZES)) {
@@ -154,7 +223,11 @@ await step('ponta-a-ponta', async () => {
 await screen('calendario-semana', '/launches?display=week');
 await screen('calendario-mes', '/launches?display=month');
 await screen('calendario-lista', '/launches?display=list');
-await screen('criar-post', '/launches?display=month', (p) => p.locator('div.flex-1.flex.px-\\[5px\\]').last().click());
+await screen('criar-post', '/launches?display=month', (p) =>
+  p.viewportSize().width < 768
+    ? p.locator('.luna-plus').click()
+    : p.locator('div.flex-1.flex.px-\\[5px\\]').last().click()
+);
 // Botao "Criar publicacao": a data deve ser o proximo horario livre, em Sao Paulo.
 await step('criar-post-botao-pc', async () => {
   const c = await context(SIZES.pc, { storageState: session });
@@ -173,7 +246,10 @@ await step('criar-post-botao-pc', async () => {
 await screen('midia', '/media');
 // Abre pelo menu, como uma pessoa faria.
 await screen('respostas', '/launches', async (p) => {
-  await p.locator('#left-menu a[href="/automacoes"]').click();
+  if (p.viewportSize().width < 768) {
+    await p.locator('.luna-bar button[aria-expanded]').click();
+    await p.locator('.luna-more a[href="/automacoes"]').click();
+  } else await p.locator('#left-menu a[href="/automacoes"]').click();
   await p.waitForURL((url) => url.pathname === '/automacoes');
   await p.waitForLoadState('networkidle');
 });
@@ -184,6 +260,61 @@ await step('tema-claro', async () => {
   const p = await c.newPage();
   await p.goto(`${BASE}/launches?display=week`, { waitUntil: 'networkidle' });
   await shot(p, 'calendario-tema-claro-pc');
+});
+
+// Posts para a lista do celular: hoje, amanha, rascunho e um que nao saiu.
+await step('posts-da-lista', async () => {
+  const add = async (type, hours, content) => {
+    const res = await page.request.post(`${BASE}/api/posts`, {
+      data: {
+        type, shortLink: false, date: new Date(Date.now() + hours * 3600000).toISOString(), tags: [],
+        posts: [{ integration: { id: 'canal-teste' }, value: [{ content, image: [] }], settings: { __type: 'linkedin' } }],
+      },
+    });
+    note(`post "${content}": ${res.status()}`);
+    return res.ok() ? (await res.json())[0]?.postId : null;
+  };
+  await add('schedule', 2, 'Horario de fim de ano');
+  await add('schedule', 26, 'Tres sinais de que voce perde cliente');
+  await add('schedule', 74, 'Metas para o ano que vem');
+  await add('draft', 30, 'Rascunho de promocao');
+  const bad = await add('schedule', 50, 'Post que nao saiu');
+  if (bad) sql(`UPDATE "Post" SET state='ERROR' WHERE id='${bad.replace(/'/g, '')}';`);
+});
+
+const MOBILE = {
+  cel: SIZES.cel,
+  cel360: { width: 360, height: 740 },
+  celbaixo: { width: 390, height: 660 },
+};
+const TABS = {
+  calendario: '/launches', assistente: '/agents', metricas: '/analytics', midia: '/media',
+  divulgacoes: '/plugs', automacoes: '/automacoes', historico: '/automacoes/logs',
+  integracoes: '/third-party', configuracoes: '/settings',
+};
+for (const [size, viewport] of Object.entries(MOBILE)) {
+  for (const [name, path] of Object.entries({ ...TABS, mais: '/launches' })) {
+    await step(`menu-${name}-${size}`, async () => {
+      const c = await context(viewport, { storageState: session, hasTouch: true });
+      const p = await c.newPage();
+      await p.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+      // Simula a area segura de um iPhone com tela baixa.
+      if (size === 'celbaixo') await p.addStyleTag({ content: ':root{--luna-safe:34px}' });
+      if (name === 'mais') await p.locator('.luna-bar button[aria-expanded]').click();
+      await shot(p, `menu-${name}-${size}`);
+      await c.close();
+    });
+  }
+}
+// Tocar num post da lista abre o editor de sempre.
+await step('tocar-no-post-cel', async () => {
+  const c = await context(SIZES.cel, { storageState: session, hasTouch: true });
+  const p = await c.newPage();
+  await p.goto(`${BASE}/launches`, { waitUntil: 'networkidle' });
+  await p.locator('.luna-card').first().click();
+  await p.getByRole('button', { name: /rascunho/i }).waitFor({ timeout: 15000 });
+  await shot(p, 'tocar-no-post-cel');
+  await c.close();
 });
 
 // 5. Cadastro fechado.

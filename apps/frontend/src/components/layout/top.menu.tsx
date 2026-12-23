@@ -335,82 +335,63 @@ export const useMenuItem = () => {
   };
 };
 
-export const TopMenu: FC = () => {
+/** Itens que este usuario pode ver: vale para o menu lateral e a barra do celular. */
+export const useVisibleMenu = () => {
   const user = useUser();
   const { isViewer } = useProfilePermissions();
   const { firstMenu, secondMenu } = useMenuItem();
   const { isGeneral, billingEnabled } = useVariables();
+  const allowed = (f: MenuItemInterface) => {
+    if (f.hide) {
+      return false;
+    }
+    if (f.requireBilling && !billingEnabled) {
+      return false;
+    }
+    if (f.name === 'Billing' && user?.isLifetime) {
+      return false;
+    }
+    // Visualizador (cliente convidado por agencia) so acessa o Calendario para
+    // acompanhar; nada de midia/agente/automacoes nem Configuracoes.
+    if (isViewer && f.path !== '/launches') {
+      return false;
+    }
+    if (f.role) {
+      return f.role.includes(user?.role!);
+    }
+    return true;
+  };
+  const showFirst =
+    // @ts-ignore
+    user?.orgId &&
+    // @ts-ignore
+    (user.tier !== 'FREE' || !isGeneral || !billingEnabled);
+
+  return {
+    first: showFirst ? firstMenu.filter(allowed) : [],
+    second: secondMenu.filter(allowed),
+  };
+};
+
+export const TopMenu: FC = () => {
+  const { first, second } = useVisibleMenu();
+  const items = (list: MenuItemInterface[]) =>
+    list.map((item) => (
+      <MenuItem
+        path={item.path}
+        label={item.name}
+        icon={item.icon}
+        key={item.name}
+        onClick={item.onClick}
+      />
+    ));
   return (
     <>
       <div className="flex flex-1 flex-col minCustom:gap-[16px] blurMe">
-        {
-          // @ts-ignore
-          user?.orgId &&
-            // @ts-ignore
-            (user.tier !== 'FREE' || !isGeneral || !billingEnabled) &&
-            firstMenu
-              .filter((f) => {
-                if (f.hide) {
-                  return false;
-                }
-                if (f.requireBilling && !billingEnabled) {
-                  return false;
-                }
-                if (f.name === 'Billing' && user?.isLifetime) {
-                  return false;
-                }
-                // Visualizador (cliente convidado por agencia) so acessa o
-                // Calendario para acompanhar; nada de midia/agente/automacoes.
-                if (isViewer && f.path !== '/launches') {
-                  return false;
-                }
-                if (f.role) {
-                  return f.role.includes(user?.role!);
-                }
-                return true;
-              })
-              .map((item, index) => (
-                <MenuItem
-                  path={item.path}
-                  label={item.name}
-                  icon={item.icon}
-                  key={item.name}
-                  onClick={item.onClick}
-                />
-              ))
-        }
+        {items(first)}
       </div>
       <div className="flex flex-col minCustom:gap-[16px] blurMe">
-        {secondMenu
-          .filter((f) => {
-            if (f.hide) {
-              return false;
-            }
-            if (f.requireBilling && !billingEnabled) {
-              return false;
-            }
-            if (f.name === 'Billing' && user?.isLifetime) {
-              return false;
-            }
-            // Visualizador nao tem nada em Configuracoes (todas as abas exigem
-            // Editor+ ou admin da org) — esconde o item do menu.
-            if (isViewer && f.path === '/settings') {
-              return false;
-            }
-            if (f.role) {
-              return f.role.includes(user?.role!);
-            }
-            return true;
-          })
-          .map((item, index) => (
-            <MenuItem
-              path={item.path}
-              label={item.name}
-              icon={item.icon}
-              key={item.name}
-              onClick={item.onClick}
-            />
-          ))}
+        {items(second)}
       </div>
     </>
   );

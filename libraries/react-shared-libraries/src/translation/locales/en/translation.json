@@ -1955,5 +1955,15 @@
   "luna_connect_network": "Connect network",
   "extension_not_available": "To connect this channel you need to install a browser extension first.",
   "extension_not_installed": "The browser extension is not installed or did not respond.",
-  "luna_assistant": "Assistant"
+  "luna_assistant": "Assistant",
+  "luna_results": "Results",
+  "luna_more": "More",
+  "luna_my_channels": "My channels",
+  "luna_tomorrow": "Tomorrow",
+  "luna_needs_you": "Needs you",
+  "luna_nothing_today": "Nothing for today.",
+  "luna_draft": "Draft",
+  "luna_not_sent": "Not sent",
+  "luna_scheduled": "Scheduled",
+  "luna_no_text": "No text"
 }
