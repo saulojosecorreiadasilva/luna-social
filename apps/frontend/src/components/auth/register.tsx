@@ -175,7 +175,7 @@ export function RegisterAfter({
                   {genericOauth && isGeneral ? (
                     <OauthProvider />
                   ) : (
-                    {googleLogin && <GoogleProvider />}
+                    googleLogin && <GoogleProvider />
                   )}
                   {!!neynarClientId && <FarcasterProvider />}
                   {billingEnabled && <WalletProvider />}
