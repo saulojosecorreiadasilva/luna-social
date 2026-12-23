@@ -22,8 +22,30 @@ export class StartupMigrationService implements OnModuleInit {
     await this.cleanupExpiredUnmatchedComments();
     await this.cleanupExpiredStatusEvents();
     await this.backfillFlowsToDefaultProfile();
-    await this.reconcileRepostWorkflows();
-    await this.reconcileRefreshTokensCron();
+    // Sem await: o Temporal ainda nao esta pronto no onModuleInit e a partida
+    // nao pode esperar por ele.
+    void this.retryUntilReady('reconcileRepostWorkflows', () =>
+      this.reconcileRepostWorkflows()
+    );
+    void this.retryUntilReady('reconcileRefreshTokensCron', () =>
+      this.reconcileRefreshTokensCron()
+    );
+  }
+
+  /** Ate 12 tentativas, 5s entre elas. Erro no log so quando esgotar. */
+  private async retryUntilReady(name: string, run: () => Promise<void>) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await run();
+        return;
+      } catch (error) {
+        if (attempt >= 12) {
+          this.logger.error(`${name} falhou apos ${attempt} tentativas:`, error);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5000).unref());
+      }
+    }
   }
 
   /**
@@ -63,11 +85,7 @@ export class StartupMigrationService implements OnModuleInit {
    * (linkedin, instagram-facebook...) nunca tem o token renovado antes de expirar.
    */
   private async reconcileRefreshTokensCron() {
-    try {
-      await this.refreshIntegrationService.ensureRefreshTokensCronWorkflow();
-    } catch (error) {
-      this.logger.error('reconcileRefreshTokensCron falhou:', error);
-    }
+    await this.refreshIntegrationService.ensureRefreshTokensCronWorkflow();
   }
 
   /**
@@ -77,17 +95,18 @@ export class StartupMigrationService implements OnModuleInit {
    * (DatabaseModule eh @Global); a 2a execucao vira no-op.
    */
   private async reconcileRepostWorkflows() {
-    try {
-      const result = await this.repostService.reconcileWorkflows();
-      if (result.total === 0) {
-        return;
-      }
-      this.logger.log(
-        `reconcileRepostWorkflows: ${result.reconciled}/${result.total} repost workflow(s) reconciliados`
-      );
-    } catch (error) {
-      this.logger.error('reconcileRepostWorkflows falhou:', error);
+    const result = await this.repostService.reconcileWorkflows();
+    if (result.total === 0) {
+      return;
     }
+    if (result.reconciled < result.total) {
+      throw new Error(
+        `${result.reconciled}/${result.total} repost workflow(s) reconciliados`
+      );
+    }
+    this.logger.log(
+      `reconcileRepostWorkflows: ${result.reconciled}/${result.total} repost workflow(s) reconciliados`
+    );
   }
 
   /**

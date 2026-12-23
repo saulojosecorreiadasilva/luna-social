@@ -296,20 +296,22 @@ export class RepostService {
     let reconciled = 0;
     for (const rule of rules) {
       try {
-        await this._temporalService.client
-          .getRawClient()
-          ?.workflow.start(WORKFLOW_NAME, {
-            workflowId: workflowIdOf(rule.id),
-            taskQueue: 'main',
-            args: [{ ruleId: rule.id }],
-            workflowIdConflictPolicy: 'USE_EXISTING',
-            typedSearchAttributes: new TypedSearchAttributes([
-              { key: organizationIdKey, value: rule.organizationId },
-            ]),
-          });
+        const client = this._temporalService.client.getRawClient();
+        if (!client) {
+          throw new Error('Temporal Service is not initialized');
+        }
+        await client.workflow.start(WORKFLOW_NAME, {
+          workflowId: workflowIdOf(rule.id),
+          taskQueue: 'main',
+          args: [{ ruleId: rule.id }],
+          workflowIdConflictPolicy: 'USE_EXISTING',
+          typedSearchAttributes: new TypedSearchAttributes([
+            { key: organizationIdKey, value: rule.organizationId },
+          ]),
+        });
         reconciled++;
       } catch (err) {
-        console.error(
+        console.warn(
           `[repost] reconcile failed rule=${rule.id}:`,
           (err as Error).message || err
         );

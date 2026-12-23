@@ -81,14 +81,17 @@ export class RefreshIntegrationService {
   public async ensureRefreshTokensCronWorkflow() {
     const intervalHours = Number(process.env.TOKEN_REFRESH_INTERVAL_HOURS) || 24;
 
-    return this._temporalService.client
-      .getRawClient()
-      ?.workflow.start(`refreshTokensCronWorkflow`, {
-        workflowId: 'refresh-tokens-cron',
-        args: [{ intervalHours }],
-        taskQueue: 'main',
-        workflowIdConflictPolicy: 'USE_EXISTING',
-      });
+    const client = this._temporalService.client.getRawClient();
+    if (!client) {
+      // Sem isto o `?.` viraria um "sucesso" silencioso e ninguem tentaria de novo.
+      throw new Error('Temporal Service is not initialized');
+    }
+    return client.workflow.start(`refreshTokensCronWorkflow`, {
+      workflowId: 'refresh-tokens-cron',
+      args: [{ intervalHours }],
+      taskQueue: 'main',
+      workflowIdConflictPolicy: 'USE_EXISTING',
+    });
   }
 
   private async refreshProcess(

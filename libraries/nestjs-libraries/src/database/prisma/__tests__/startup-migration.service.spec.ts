@@ -314,3 +314,72 @@ describe('StartupMigrationService.migrateSkoolExtensionCookies', () => {
     });
   });
 });
+
+describe('StartupMigrationService: nova tentativa ate o Temporal responder', () => {
+  const build = (ensure: jest.Mock, reconcile: jest.Mock) => {
+    const count = { count: jest.fn().mockResolvedValue(0) };
+    const prisma = {
+      providerCredential: count,
+      organization: count,
+      integration: { ...count, findMany: jest.fn().mockResolvedValue([]) },
+      repostRule: { ...count, findMany: jest.fn().mockResolvedValue([]) },
+      unmatchedComment: count,
+      statusEvent: count,
+      flow: count,
+    };
+    const service = new StartupMigrationService(
+      prisma as any,
+      { reconcileWorkflows: reconcile } as any,
+      { ensureRefreshTokensCronWorkflow: ensure } as any
+    );
+    const error = jest
+      .spyOn((service as any).logger, 'error')
+      .mockImplementation(() => undefined);
+    return { service, error };
+  };
+  const ok = () => jest.fn().mockResolvedValue({ total: 0, reconciled: 0 });
+  const notReady = new Error('Temporal Service is not initialized');
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('tenta de novo a cada 5s e nao registra erro quando consegue', async () => {
+    const ensure = jest
+      .fn()
+      .mockRejectedValueOnce(notReady)
+      .mockRejectedValueOnce(notReady)
+      .mockResolvedValue({});
+    const { service, error } = build(ensure, ok());
+
+    await service.onModuleInit();
+    await jest.advanceTimersByTimeAsync(10_000);
+
+    expect(ensure).toHaveBeenCalledTimes(3);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('desiste na 12a tentativa e registra um erro so', async () => {
+    const ensure = jest.fn().mockRejectedValue(notReady);
+    const { service, error } = build(ensure, ok());
+
+    await service.onModuleInit();
+    await jest.advanceTimersByTimeAsync(120_000);
+
+    expect(ensure).toHaveBeenCalledTimes(12);
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  it('repete o repost enquanto sobrar regra sem workflow', async () => {
+    const reconcile = jest
+      .fn()
+      .mockResolvedValueOnce({ total: 2, reconciled: 0 })
+      .mockResolvedValue({ total: 2, reconciled: 2 });
+    const { service, error } = build(jest.fn().mockResolvedValue({}), reconcile);
+
+    await service.onModuleInit();
+    await jest.advanceTimersByTimeAsync(5_000);
+
+    expect(reconcile).toHaveBeenCalledTimes(2);
+    expect(error).not.toHaveBeenCalled();
+  });
+});
