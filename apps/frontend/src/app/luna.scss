@@ -127,6 +127,20 @@
   font-weight: 500;
 }
 
+/* Cadastro fechado: titulo proprio e tudo alinhado a esquerda. */
+.luna-auth-form:has(.luna-closed) > .luna-headline {
+  display: none;
+}
+.luna-auth:has(.luna-closed) {
+  .luna-auth-logo {
+    justify-content: flex-start;
+  }
+  .luna-headline,
+  .luna-auth-foot {
+    text-align: left;
+  }
+}
+
 .luna-ring {
   animation: luna-in 0.6s ease-out both;
 }

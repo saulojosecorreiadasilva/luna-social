@@ -131,18 +131,22 @@ await step('tema-claro', async () => {
 
 // 5. Cadastro fechado.
 execSync('DISABLE_REGISTRATION=true docker compose up -d postiz', { cwd: process.env.GITHUB_WORKSPACE, stdio: 'ignore' });
-await step('cadastro-fechado', async () => {
-  const c = await context(SIZES.cel);
-  const p = await c.newPage();
-  for (let i = 0; i < 60; i++) {
-    await p.waitForTimeout(5000);
-    if ((await p.goto(`${BASE}/auth/login`).catch(() => null))?.ok()) break;
-  }
-  await p.goto(`${BASE}/auth`, { waitUntil: 'networkidle' });
-  note(`cadastro fechado, /auth leva para: ${new URL(p.url()).pathname}`);
-  await p.goto(`${BASE}/auth/register`, { waitUntil: 'networkidle' });
-  await shot(p, 'cadastro-fechado-cel');
-});
+for (const [size, viewport] of Object.entries(SIZES)) {
+  await step(`cadastro-fechado-${size}`, async () => {
+    const c = await context(viewport);
+    const p = await c.newPage();
+    let ok = 0;
+    for (let i = 0; i < 90 && ok < 3; i++) {
+      await p.waitForTimeout(4000);
+      ok = (await p.goto(`${BASE}/auth/login`).catch(() => null))?.ok() ? ok + 1 : 0;
+    }
+    await p.goto(`${BASE}/auth`, { waitUntil: 'networkidle' });
+    note(`cadastro fechado, /auth leva para: ${new URL(p.url()).pathname}`);
+    await p.goto(`${BASE}/auth/register`, { waitUntil: 'networkidle' });
+    await shot(p, `cadastro-fechado-${size}`);
+    await c.close();
+  });
+}
 
 writeFileSync(`${OUT}/relatorio.txt`, report.join('\n'));
 await browser.close();

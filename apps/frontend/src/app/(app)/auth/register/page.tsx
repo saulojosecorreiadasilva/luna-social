@@ -15,12 +15,18 @@ export default async function RegisterClosed() {
   const t = await getT();
 
   return (
-    <div className="flex flex-col flex-1 gap-[16px] text-center">
-      <p>
-        {t('luna_registration_closed', 'Sign-up is closed at the moment.')}
+    <div className="luna-closed flex flex-col flex-1 items-start text-left">
+      <h1 className="luna-headline">
+        {t('luna_invite_title', 'Sign-up by invitation')}
+      </h1>
+      <p className="mb-[24px] text-[#ABA7C2]">
+        {t(
+          'luna_invite_text',
+          'For now, Luna Social is open to guests only.'
+        )}
       </p>
-      <Link href="/auth/login" className="luna-button">
-        {t('sign_in_1', 'Sign in')}
+      <Link href="/auth/login" className="luna-button w-full">
+        {t('luna_have_account', 'I already have an account')}
       </Link>
     </div>
   );
