@@ -69,7 +69,7 @@ const findClipped = (page) =>
       range.selectNodeContents(n);
       const b = box.getBoundingClientRect();
       for (const r of range.getClientRects()) {
-        if (r.width && (r.left < b.left - 1.5 || r.right > b.right + 1.5)) out.add(`fora do cartao: ${n.textContent.trim().slice(0, 30)}`);
+        if (r.width && (r.left < b.left - 1.5 || r.right > b.right + 1.5 || r.top < b.top - 4 || r.bottom > b.bottom + 4)) out.add(`fora do cartao: ${n.textContent.trim().slice(0, 30)}`);
       }
     }
     return [...out].slice(0, 8);
@@ -283,6 +283,14 @@ await step('criar-post-botao-pc', async () => {
   await p.getByText(expected).waitFor({ timeout: 15000 });
   note(`criar-post pelo botao: proximo horario livre (Sao Paulo) = ${expected}`);
   await shot(p, 'criar-post-botao-pc');
+  await c.close();
+});
+await step('assistente-pc', async () => {
+  const c = await context(SIZES.pc, { storageState: session });
+  const p = await c.newPage();
+  await p.goto(`${BASE}/agents`, { waitUntil: 'networkidle' });
+  await shot(p, 'assistente-pc');
+  await checkComposer(p, 'assistente-pc');
   await c.close();
 });
 await screen('midia', '/media');

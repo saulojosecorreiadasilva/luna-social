@@ -263,8 +263,7 @@
 }
 
 /* Credito do CopilotKit fora da tela. A licenca MIT deles fica no NOTICE. */
-.copilotKitWindow .poweredBy,
-.poweredByContainer,
+/* So o texto: .poweredByContainer envolve o campo de escrever inteiro. */
 .poweredBy {
   display: none !important;
 }
@@ -522,8 +521,10 @@
   body:has(textarea:focus, input[type='text']:focus, [contenteditable='true']:focus) {
     --luna-bar: 0px;
 
-    .luna-bar {
-      display: none;
+    .luna-bar,
+    .luna-agent-toggle,
+    .luna-content > .luna-agent-channels {
+      display: none !important;
     }
   }
 
@@ -615,9 +616,16 @@
 
     > * {
       width: 100% !important;
+      height: auto !important;
+      min-height: 100px;
       min-width: 0;
+      padding-block: 10px;
       overflow-wrap: anywhere;
     }
+  }
+  /* Botao de recolher painel nao faz sentido com o painel no topo. */
+  .luna-content > [class*='w-[260px]'] h2 + div {
+    display: none;
   }
   .luna-modal {
     width: 100% !important;
