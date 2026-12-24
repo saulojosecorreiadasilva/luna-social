@@ -1965,5 +1965,8 @@
   "luna_draft": "Draft",
   "luna_not_sent": "Not sent",
   "luna_scheduled": "Scheduled",
-  "luna_no_text": "No text"
+  "luna_no_text": "No text",
+  "luna_chats": "Chats",
+  "luna_theme": "Light or dark theme",
+  "luna_language": "Language"
 }

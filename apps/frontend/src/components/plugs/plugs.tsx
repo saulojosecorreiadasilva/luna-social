@@ -99,7 +99,7 @@ export const Plugs = () => {
         <div>
           <img src="/peoplemarketplace.svg" />
         </div>
-        <div className="text-[48px]">
+        <div className="luna-empty-big text-[48px]">
           {t(
             'there_are_not_plugs_matching_your_channels',
             'There are not plugs matching your channels'

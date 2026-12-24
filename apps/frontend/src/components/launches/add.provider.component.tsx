@@ -680,7 +680,7 @@ export const AddProviderComponent: FC<{
       <div className="flex flex-col">
         <div
           className={clsx(
-            'grid grid-cols-5 gap-[10px] justify-items-center justify-center',
+            'luna-channel-grid grid grid-cols-5 gap-[10px] justify-items-center justify-center',
             onboarding ? 'grid-cols-9' : 'grid-cols-5'
           )}
         >

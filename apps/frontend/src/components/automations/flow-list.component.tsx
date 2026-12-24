@@ -162,7 +162,7 @@ export const FlowListComponent: FC = () => {
       />
 
       {!Array.isArray(flows) || flows.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-[64px] text-customColor18 border border-fifth rounded-[8px] bg-sixth">
+        <div className="luna-empty flex flex-col items-center justify-center py-[64px] text-customColor18 border border-fifth rounded-[8px] bg-sixth">
           <svg
             width="48"
             height="48"

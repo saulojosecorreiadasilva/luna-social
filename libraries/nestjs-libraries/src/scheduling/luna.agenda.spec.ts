@@ -49,4 +49,16 @@ describe('groupAgenda', () => {
     expect(ids(agenda.today)).toEqual(['saiu-hoje']);
     expect(agenda.later).toEqual([]);
   });
+
+  it('falha vem antes do rascunho, mesmo com data mais nova', () => {
+    const agenda = groupAgenda(
+      [
+        post('rascunho', '2026-12-20T12:00:00Z', 'DRAFT'),
+        post('falhou', '2026-12-22T12:00:00Z', 'ERROR'),
+      ],
+      now,
+      local
+    );
+    expect(ids(agenda.needsYou)).toEqual(['falhou', 'rascunho']);
+  });
 });

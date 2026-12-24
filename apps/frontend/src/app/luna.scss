@@ -272,8 +272,13 @@
 /* ===== Celular (ate 767px). Nada daqui vale no computador. ===== */
 .luna-bar,
 .luna-more,
-.luna-home {
+.luna-home,
+.luna-agent-toggle {
   display: none;
+}
+/* No computador o envelope das conversas nao existe para o layout. */
+.luna-agent-threads {
+  display: contents;
 }
 
 @media (max-width: 767px) {
@@ -367,35 +372,37 @@
   .luna-more {
     position: fixed;
     inset: 0;
-    bottom: var(--luna-bar);
     z-index: 149;
     display: flex;
     align-items: flex-end;
     background: rgba(5, 6, 10, 0.6);
   }
+  /* A folha vai ate o fim da tela, por tras da barra: nada aparece no vao. */
   .luna-more-sheet {
     width: 100%;
     max-height: 100%;
     overflow-y: auto;
-    padding: 8px 16px 12px;
+    padding: 8px 16px var(--luna-bar);
     border-radius: 16px 16px 0 0;
     background: var(--new-bgColorInner, #0f101a);
 
     > a,
-    > button {
+    > button,
+    > .luna-more-row {
       display: flex;
       width: 100%;
       min-height: 52px;
       align-items: center;
       gap: 14px;
       font-size: 16px;
+      cursor: pointer;
     }
   }
-  .luna-more-tools {
+  .luna-more-icon {
     display: flex;
-    min-height: 52px;
-    align-items: center;
-    gap: 28px;
+    width: 24px;
+    flex-shrink: 0;
+    justify-content: center;
   }
 
   /* Calendario: lista no lugar da grade e do painel de canais. */
@@ -406,6 +413,9 @@
   .luna-content > .luna-channels.luna-channels-open {
     display: flex !important;
     order: 2;
+  }
+  .luna-home h2::first-letter {
+    text-transform: uppercase;
   }
   .luna-home {
     display: flex;
@@ -501,5 +511,118 @@
       max-width: 100%;
       opacity: 1 !important;
     }
+  }
+
+  .luna-empty p {
+    padding-inline: 16px;
+    text-align: center;
+  }
+
+  /* Com um campo em uso (teclado aberto) a barra sai do caminho. */
+  body:has(textarea:focus, input[type='text']:focus, [contenteditable='true']:focus) {
+    --luna-bar: 0px;
+
+    .luna-bar {
+      display: none;
+    }
+  }
+
+  /* Assistente: tela na altura visivel, so a conversa rola. */
+  .luna-shell:has(.luna-agent-main) {
+    height: var(--luna-vh, 100dvh);
+    min-height: 0;
+    overflow: hidden;
+
+    .luna-body,
+    .luna-main,
+    .luna-content {
+      min-height: 0;
+      flex: 1;
+    }
+  }
+  .luna-content > .luna-agent-channels {
+    padding: 8px 16px !important;
+
+    > div {
+      position: static;
+      padding: 0;
+    }
+    h2 {
+      margin: 0;
+      font-size: 14px;
+    }
+    h2 + div {
+      display: none;
+    }
+    > div > div:last-child {
+      flex-direction: row;
+      overflow-x: auto;
+      padding-block: 8px 2px;
+    }
+    > div > div:last-child > div > div:last-child {
+      display: none;
+    }
+  }
+  .luna-agent-toggle {
+    display: block;
+    min-height: 44px;
+    flex: none;
+    margin-inline: 16px;
+    border: 1px solid rgba(127, 127, 160, 0.35);
+    border-radius: 8px;
+  }
+  .luna-content > .luna-agent-threads {
+    display: none;
+
+    &[data-open='true'] {
+      display: block;
+      max-height: 45%;
+      overflow-y: auto;
+    }
+    > * {
+      width: 100% !important;
+    }
+    > * > div {
+      position: static;
+    }
+  }
+  .luna-content > .luna-agent-main {
+    min-height: 0;
+    flex: 1;
+
+    .agent > div {
+      padding-bottom: 8px;
+    }
+    .copilotKitInputContainer {
+      padding: 0 8px !important;
+    }
+  }
+
+  .luna-empty-big {
+    font-size: 18px !important;
+    text-align: center;
+  }
+  .luna-tp-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+
+    button {
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+  .luna-channel-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+
+    > * {
+      width: 100% !important;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+  .luna-modal {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 16px !important;
+    gap: 16px !important;
   }
 }

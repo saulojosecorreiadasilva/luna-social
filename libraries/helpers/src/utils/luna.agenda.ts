@@ -16,9 +16,11 @@ export const groupAgenda = <T extends AgendaPost>(
   const sorted = [...posts].sort(
     (a, b) => toLocal(a.publishDate).valueOf() - toLocal(b.publishDate).valueOf()
   );
-  const needsYou = sorted.filter(
-    (p) => p.state === 'DRAFT' || p.state === 'ERROR'
-  );
+  // Falha primeiro, depois rascunhos.
+  const needsYou = [
+    ...sorted.filter((p) => p.state === 'ERROR'),
+    ...sorted.filter((p) => p.state === 'DRAFT'),
+  ];
   const days: { day: string; posts: T[] }[] = [];
   for (const post of sorted) {
     if (post.state === 'DRAFT' || post.state === 'ERROR') continue;

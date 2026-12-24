@@ -126,7 +126,7 @@ export const RepostListComponent: FC = () => {
       </div>
 
       {!Array.isArray(rules) || rules.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-[64px] text-customColor18 border border-fifth rounded-[8px] bg-sixth">
+        <div className="luna-empty flex flex-col items-center justify-center py-[64px] text-customColor18 border border-fifth rounded-[8px] bg-sixth">
           <p className="text-[14px]">
             {t(
               'repost_list_empty',

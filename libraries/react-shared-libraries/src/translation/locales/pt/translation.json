@@ -293,7 +293,7 @@
   "user": "Usuário",
   "login_register_to_add_comments": "Faça login / Cadastre-se para adicionar comentários",
   "status": "Status:",
-  "there_are_not_plugs_matching_your_channels": "Não há plugs compatíveis com seus canais",
+  "there_are_not_plugs_matching_your_channels": "Nenhuma divulgação disponível para seus canais",
   "you_have_to_add_x_or_linkedin_or_threads": "Você precisa adicionar: X ou LinkedIn ou Threads",
   "go_to_the_calendar_to_add_channels": "Vá ao calendário para adicionar canais",
   "channels": "Canais",
@@ -1963,5 +1963,10 @@
   "luna_draft": "Rascunho",
   "luna_not_sent": "Não saiu",
   "luna_scheduled": "Agendado",
-  "luna_no_text": "Sem texto"
+  "luna_no_text": "Sem texto",
+  "agent_welcome_message_mobile": "Olá, sou seu agente Luna Social.\n\nPosso agendar publicações e criar imagens e vídeos.\n\nEscolha os canais no topo da tela. Suas conversas anteriores ficam no botão Conversas.",
+  "luna_chats": "Conversas",
+  "luna_theme": "Tema claro ou escuro",
+  "luna_language": "Idioma",
+  "thirdparty_desc_reelfarm": "Importe vídeos UGC e de tela verde da sua conta Reel.Farm."
 }

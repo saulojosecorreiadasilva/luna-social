@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useEffect, useState } from 'react';
+import { FC, MouseEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import clsx from 'clsx';
@@ -25,6 +25,23 @@ export const LunaBottomBar: FC = () => {
   const { canWrite } = useProfilePermissions();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [path]);
+
+  // Altura realmente visivel: encolhe quando o teclado abre.
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const update = () =>
+      document.documentElement.style.setProperty('--luna-vh', `${view.height}px`);
+    update();
+    view.addEventListener('resize', update);
+    return () => view.removeEventListener('resize', update);
+  }, []);
+
+  // A linha inteira aciona o botao de tema ou de idioma.
+  const press = (e: MouseEvent<HTMLDivElement>) => {
+    const control = e.currentTarget.querySelector<HTMLElement>('.cursor-pointer');
+    if (control && !control.contains(e.target as Node)) control.click();
+  };
 
   const items = [...menu.first, ...menu.second];
   const rest = items.filter((i) => !BAR.includes(i.path));
@@ -51,7 +68,7 @@ export const LunaBottomBar: FC = () => {
             {rest.map((item) =>
               item.onClick ? (
                 <button key={item.path + item.name} onClick={item.onClick}>
-                  {item.icon}
+                  <span className="luna-more-icon">{item.icon}</span>
                   <span>{item.name}</span>
                 </button>
               ) : (
@@ -60,14 +77,22 @@ export const LunaBottomBar: FC = () => {
                   href={item.path}
                   onClick={() => setMore(false)}
                 >
-                  {item.icon}
+                  <span className="luna-more-icon">{item.icon}</span>
                   <span>{item.name}</span>
                 </Link>
               )
             )}
-            <div className="luna-more-tools">
-              <ModeComponent />
-              <LanguageComponent />
+            <div className="luna-more-row" onClick={press}>
+              <span className="luna-more-icon">
+                <ModeComponent />
+              </span>
+              <span>{t('luna_theme', 'Light or dark theme')}</span>
+            </div>
+            <div className="luna-more-row" onClick={press}>
+              <span className="luna-more-icon">
+                <LanguageComponent />
+              </span>
+              <span>{t('luna_language', 'Language')}</span>
             </div>
             <SourceCredit />
           </div>

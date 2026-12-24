@@ -108,7 +108,7 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
   return (
     <div
       className={clsx(
-        'trz bg-newBgColorInner flex flex-col gap-[15px] transition-all relative',
+        'luna-agent-channels trz bg-newBgColorInner flex flex-col gap-[15px] transition-all relative',
         collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]'
       )}
     >
@@ -200,12 +200,29 @@ export const AgentList: FC<{ onChange: (arr: any[]) => void }> = ({
 export const PropertiesContext = createContext({ properties: [] });
 export const Agent: FC<{ children: ReactNode }> = ({ children }) => {
   const [properties, setProperties] = useState([]);
+  const [threadsOpen, setThreadsOpen] = useState(false);
+  const t = useT();
 
   return (
     <PropertiesContext.Provider value={{ properties }}>
       <AgentList onChange={setProperties} />
-      <div className="bg-newBgColorInner flex flex-1">{children}</div>
-      <Threads />
+      <button
+        className="luna-agent-toggle"
+        aria-expanded={threadsOpen}
+        onClick={() => setThreadsOpen(!threadsOpen)}
+      >
+        {t('luna_chats', 'Chats')}
+      </button>
+      <div
+        className="luna-agent-threads"
+        data-open={threadsOpen}
+        onClick={() => setThreadsOpen(false)}
+      >
+        <Threads />
+      </div>
+      <div className="luna-agent-main bg-newBgColorInner flex flex-1">
+        {children}
+      </div>
     </PropertiesContext.Provider>
   );
 };

@@ -39,7 +39,8 @@ const findClipped = (page) =>
         const s = getComputedStyle(a);
         if (s.textOverflow === 'ellipsis') wanted = true;
         if (a === el) continue;
-        if (/auto|scroll/.test(s.overflowX) && a.scrollWidth > a.clientWidth) wanted = true;
+        // So as faixas que rolam de proposito; uma tela ou modal que rola para o lado e defeito.
+        if (a.matches('.luna-scroll-x, .luna-agent-channels div')) wanted = true;
         if (s.overflowX !== 'visible') {
           const b = a.getBoundingClientRect();
           left = Math.max(left, b.left);
@@ -49,8 +50,44 @@ const findClipped = (page) =>
       if (!wanted && (r.right > right + 1.5 || r.left < left - 1.5))
         out.add((el.textContent.trim() || el.getAttribute('aria-label') || el.tagName).slice(0, 30));
     }
+    // Texto saindo do cartao ou do botao que o envolve.
+    const boxed = (el) => {
+      for (let a = el; a && a !== document.body; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (a.matches('button') || parseFloat(s.borderLeftWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)') return a;
+        if (s.textOverflow === 'ellipsis' || /hidden|auto|scroll/.test(s.overflowX)) return null;
+      }
+      return null;
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!n.textContent.trim() || el.closest('svg,[aria-hidden="true"],script,style,.copilotKitWindow')) continue;
+      const box = boxed(el);
+      if (!box || getComputedStyle(el).visibility === 'hidden') continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const b = box.getBoundingClientRect();
+      for (const r of range.getClientRects()) {
+        if (r.width && (r.left < b.left - 1.5 || r.right > b.right + 1.5)) out.add(`fora do cartao: ${n.textContent.trim().slice(0, 30)}`);
+      }
+    }
     return [...out].slice(0, 8);
   });
+
+// O campo de escrever do assistente tem de estar inteiro na tela e sem nada por cima.
+const checkComposer = async (page, name) => {
+  const problem = await page.evaluate(() => {
+    const field = document.querySelector('.luna-agent-main textarea');
+    if (!field) return 'campo de escrever nao encontrado';
+    const r = field.getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+    if (r.bottom > window.innerHeight + 1 || r.top < 0) return 'campo de escrever fora da tela';
+    return top === field || field.contains(top) ? '' : 'campo de escrever coberto';
+  });
+  if (problem) failed = true;
+  note(`${name}: ${problem ? 'FALHOU ' + problem : 'campo de escrever visivel'}`);
+};
 
 // Rola tudo ate o fim: nada pode ficar atras da barra de baixo.
 const findCovered = (page) =>
@@ -171,6 +208,11 @@ await page.setContent('<div style="width:100px;overflow:hidden;white-space:nowra
 const sees = (await findClipped(page)).length > 0;
 failed ||= !sees;
 note(`verificador de corte: ${sees ? 'ok' : 'FALHOU'}`);
+await page.setContent('<div style="overflow:auto;width:100vw"><button style="width:40px;border:1px solid;white-space:nowrap">texto que nao cabe no botao</button><div style="width:2000px">largo</div></div>');
+const found = await findClipped(page);
+const spill = found.some((f) => f.startsWith('fora do cartao'));
+failed ||= !spill;
+note(`verificador de texto fora do cartao: ${spill ? 'ok' : 'FALHOU'}`);
 
 async function screen(name, path, after) {
   for (const [size, viewport] of Object.entries(SIZES)) {
@@ -302,6 +344,15 @@ for (const [size, viewport] of Object.entries(MOBILE)) {
       if (size === 'celbaixo') await p.addStyleTag({ content: ':root{--luna-safe:34px}' });
       if (name === 'mais') await p.locator('.luna-bar button[aria-expanded]').click();
       await shot(p, `menu-${name}-${size}`);
+      if (name === 'assistente') {
+        await checkComposer(p, `menu-${name}-${size}`);
+        // Teclado aberto: campo em foco e metade da altura.
+        await p.locator('.luna-agent-main textarea').focus();
+        await p.setViewportSize({ width: viewport.width, height: 420 });
+        await p.waitForTimeout(800);
+        await p.screenshot({ path: `${OUT}/assistente-teclado-${size}.png` });
+        await checkComposer(p, `assistente-teclado-${size}`);
+      }
       await c.close();
     });
   }
@@ -312,8 +363,17 @@ await step('tocar-no-post-cel', async () => {
   const p = await c.newPage();
   await p.goto(`${BASE}/launches`, { waitUntil: 'networkidle' });
   await p.locator('.luna-card').first().click();
-  await p.getByRole('button', { name: /rascunho/i }).waitFor({ timeout: 15000 });
+  await p.getByRole('button', { name: 'Salvar como rascunho', exact: true }).waitFor({ timeout: 15000 });
   await shot(p, 'tocar-no-post-cel');
+  await c.close();
+});
+
+await step('conectar-redes-cel360', async () => {
+  const c = await context({ width: 360, height: 740 }, { storageState: session });
+  const p = await c.newPage();
+  await p.goto(`${BASE}/analytics`, { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Conectar rede' }).click();
+  await shot(p, 'conectar-redes-cel360');
   await c.close();
 });
 

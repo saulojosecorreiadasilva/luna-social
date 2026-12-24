@@ -167,7 +167,12 @@ export const AgentChat: FC = () => {
             labels={{
               title: t('your_assistant', 'Your Assistant'),
               placeholder: t('agent_input_placeholder', 'Type a message...'),
-              initial: t('agent_welcome_message', `Hello, I am your Luna Social agent 🙌🏻.
+              initial: window.matchMedia('(max-width: 767px)').matches
+                ? t(
+                    'agent_welcome_message_mobile',
+                    'Hello, I am your Luna Social agent. I can schedule posts and create pictures and videos. Pick the channels at the top of the screen. Your previous conversations are under the Chats button.'
+                  )
+                : t('agent_welcome_message', `Hello, I am your Luna Social agent 🙌🏻.
               
 I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
 

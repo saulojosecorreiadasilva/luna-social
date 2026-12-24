@@ -123,6 +123,12 @@ export const LunaMobileHome: FC<{
         <p>{t('loading', 'Loading...')}</p>
       ) : (
         <>
+          {!!agenda.needsYou.length && (
+            <section>
+              <h2>{t('luna_needs_you', 'Needs you')}</h2>
+              {agenda.needsYou.map((p) => card(p, true))}
+            </section>
+          )}
           {section(
             `${t('today', 'Today')}, ${now.format('DD/MM')}`,
             agenda.today,
@@ -131,12 +137,6 @@ export const LunaMobileHome: FC<{
           {section(t('luna_tomorrow', 'Tomorrow'), agenda.tomorrow)}
           {agenda.later.map((d) =>
             section(dayjs(d.day).format('dddd, DD/MM'), d.posts)
-          )}
-          {!!agenda.needsYou.length && (
-            <section>
-              <h2>{t('luna_needs_you', 'Needs you')}</h2>
-              {agenda.needsYou.map((p) => card(p, true))}
-            </section>
           )}
         </>
       )}
