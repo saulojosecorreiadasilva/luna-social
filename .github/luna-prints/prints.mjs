@@ -301,6 +301,13 @@ await step('assistente-pc', async () => {
   await p.goto(`${BASE}/agents`, { waitUntil: 'networkidle' });
   await shot(p, 'assistente-pc');
   await checkComposer(p, 'assistente-pc');
+  const right = await p.evaluate(() => {
+    const main = document.querySelector('.luna-agent-main').getBoundingClientRect();
+    const threads = document.querySelector('.luna-agent-threads > *').getBoundingClientRect();
+    return threads.left >= main.right - 1;
+  });
+  failed ||= !right;
+  note(`assistente-pc: conversas a direita: ${right ? 'ok' : 'FALHOU'}`);
   await c.close();
 });
 await screen('midia', '/media');
@@ -363,6 +370,16 @@ for (const [size, viewport] of Object.entries(MOBILE)) {
       if (name === 'mais') await p.locator('.luna-bar button[aria-expanded]').click();
       await shot(p, `menu-${name}-${size}`);
       if (name === 'assistente') {
+        // O aviso de erro (CI sem chave de IA) cobre a faixa de canais.
+        await p.waitForTimeout(6000);
+        await p.screenshot({ path: `${OUT}/assistente-canais-${size}.png` });
+        await p.locator('.luna-agent-toggle').click();
+        await p.waitForTimeout(500);
+        await p.screenshot({ path: `${OUT}/assistente-conversas-${size}.png` });
+        const open = await p.locator('.luna-agent-threads > *').isVisible();
+        failed ||= !open;
+        note(`assistente-conversas-${size}: ${open ? 'ok' : 'FALHOU lista nao abriu'}`);
+        await p.locator('.luna-agent-toggle').click();
         await checkComposer(p, `menu-${name}-${size}`);
         // Teclado aberto: campo em foco e metade da altura.
         await p.locator('.luna-agent-main textarea').focus();

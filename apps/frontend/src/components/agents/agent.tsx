@@ -213,15 +213,15 @@ export const Agent: FC<{ children: ReactNode }> = ({ children }) => {
       >
         {t('luna_chats', 'Chats')}
       </button>
+      <div className="luna-agent-main bg-newBgColorInner flex flex-1">
+        {children}
+      </div>
       <div
         className="luna-agent-threads"
         data-open={threadsOpen}
         onClick={() => setThreadsOpen(false)}
       >
         <Threads />
-      </div>
-      <div className="luna-agent-main bg-newBgColorInner flex flex-1">
-        {children}
       </div>
     </PropertiesContext.Provider>
   );

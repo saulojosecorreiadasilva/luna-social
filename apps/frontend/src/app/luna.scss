@@ -565,6 +565,10 @@
       display: none;
     }
   }
+  /* No celular as conversas sobem para junto do botao; no HTML ficam a direita. */
+  .luna-content > .luna-agent-main {
+    order: 1;
+  }
   .luna-agent-toggle {
     display: block;
     min-height: 44px;
