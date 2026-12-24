@@ -146,6 +146,16 @@ async function shot(page, name) {
     return out;
   });
   for (const problem of overlap) note(`${name}: ${problem}`);
+  const badge = await page.evaluate(() => {
+    const el = [...document.querySelectorAll('body *')].find(
+      (e) => e.children.length === 0 && /Powered by CopilotKit/i.test(e.textContent) && e.getClientRects().length
+    );
+    return el ? `${el.parentElement.parentElement.className} | ${el.parentElement.outerHTML.slice(0, 200)}` : '';
+  });
+  if (badge) {
+    failed = true;
+    note(`${name}: FALHOU credito do CopilotKit na tela: ${badge}`);
+  }
   const mobile = info.width < 768;
   const editor = name.startsWith('criar-post') || name.startsWith('tocar-no-post');
   const clipped = await findClipped(page);

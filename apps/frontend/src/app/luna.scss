@@ -264,7 +264,8 @@
 
 /* Credito do CopilotKit fora da tela. A licenca MIT deles fica no NOTICE. */
 /* So o texto: .poweredByContainer envolve o campo de escrever inteiro. */
-.poweredBy {
+.poweredBy,
+.copilotKitInputContainer > div:not(.copilotKitInput) > p {
   display: none !important;
 }
 
